@@ -1,6 +1,11 @@
-import { Archive, Trash2, Clock } from "lucide-react";
+import { WorkspaceTitle } from "../../../../components/layout/WorkspaceTitle";
+import { SectionTabs } from "../../../../components/layout/SectionTabs";
 
-export default function InboxPage() {
+export default async function InboxPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filter?: string | string[] }>;
+}) {
   const messages = [
     {
       id: 1,
@@ -10,6 +15,7 @@ export default function InboxPage() {
         "I've assigned you NEX-102 to work on implementing the authentication flow for the web app.",
       time: "18 minutes ago",
       unread: true,
+      assignedToMe: true,
     },
     {
       id: 2,
@@ -49,87 +55,70 @@ export default function InboxPage() {
     },
   ];
 
+  const { filter } = await searchParams;
+  const selected =
+    filter === "unread" || filter === "assigned" ? filter : "all";
+  const unread = messages.filter((message) => message.unread).length;
+  const visibleMessages = messages.filter((message) => {
+    if (selected === "unread") return message.unread;
+    if (selected === "assigned") return message.assignedToMe;
+    return true;
+  });
+
   return (
-    <div className="p-8 max-w-4xl">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-100 mb-2">Inbox</h1>
-          <p className="text-slate-400">2 unread messages</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button className="px-3 py-2 text-sm rounded-lg text-slate-300 hover:bg-slate-800 transition-all duration-200">
-            Mark all as read
-          </button>
-        </div>
-      </div>
+    <section className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+      <header className="workspace-list-header mb-4">
+        <WorkspaceTitle view="inbox" title="Inbox" />
+        <SectionTabs
+          label="Inbox filters"
+          items={[
+            { label: "All", href: "?", current: selected === "all" },
+            {
+              label: `Unread (${unread})`,
+              href: "?filter=unread",
+              current: selected === "unread",
+            },
+            {
+              label: "Assigned to me",
+              href: "?filter=assigned",
+              current: selected === "assigned",
+            },
+          ]}
+        />
+      </header>
 
-      {/* Messages List */}
-      <div className="bg-slate-800 rounded-lg border border-slate-700 overflow-hidden">
-        <div className="divide-y divide-slate-700">
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`p-4 hover:bg-slate-700/30 transition-all duration-200 cursor-pointer group ${
-                message.unread
-                  ? "bg-slate-700/30 border-l-4 border-l-blue-500"
-                  : ""
-              }`}
+      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-sheet">
+        {visibleMessages.map((message) => (
+          <li
+            key={message.id}
+            className="flex items-start gap-3 px-4 py-4 sm:gap-4 sm:px-5"
+          >
+            <span
+              aria-hidden="true"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-wash text-xs font-semibold text-accent-ink"
             >
-              <div className="flex items-start gap-4">
-                {/* Avatar */}
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold">
-                  {message.sender.charAt(0)}
-                </div>
-
-                {/* Message Content */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-3 mb-1">
-                    <p
-                      className={`text-sm font-semibold truncate ${
-                        message.unread ? "text-slate-100" : "text-slate-300"
-                      }`}
-                    >
-                      {message.sender}
-                    </p>
-                    <span className="text-xs text-slate-500 flex-shrink-0 whitespace-nowrap">
-                      {message.time}
-                    </span>
-                  </div>
-                  <p
-                    className={`text-sm mb-1 truncate ${
-                      message.unread
-                        ? "text-slate-200 font-medium"
-                        : "text-slate-400"
-                    }`}
-                  >
-                    {message.subject}
-                  </p>
-                  <p className="text-xs text-slate-500 line-clamp-1">
-                    {message.preview}
-                  </p>
-                </div>
-
-                {/* Actions (visible on hover) */}
-                <div className="flex items-center gap-2 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                  <button className="p-2 text-slate-400 hover:text-slate-300 hover:bg-slate-700/50 rounded-lg transition-all duration-200">
-                    <Archive className="w-4 h-4" />
-                  </button>
-                  <button className="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-700/50 rounded-lg transition-all duration-200">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
+              {message.sender.charAt(0)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <p className="text-sm font-semibold text-ink">
+                  {message.subject}
+                </p>
+                <span className="text-xs text-stone">{message.time}</span>
               </div>
+              <p className="mt-1 text-sm text-graphite">{message.preview}</p>
+              <p className="mt-2 flex items-center gap-2 text-xs text-stone">
+                {message.sender}
+                {message.unread && (
+                  <span className="rounded-full bg-accent-wash px-2 py-0.5 text-accent-ink">
+                    Unread
+                  </span>
+                )}
+              </p>
             </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Empty state placeholder */}
-      <div className="mt-8 p-8 bg-slate-800/50 border border-slate-700 rounded-lg text-center">
-        <Clock className="w-12 h-12 text-slate-600 mx-auto mb-3 opacity-50" />
-        <p className="text-slate-400">No archived messages</p>
-      </div>
-    </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -9,8 +9,8 @@ export interface WorkspaceItem {
   inviteCode: string;
   createdAt: string;
   updatedAt: string;
-  role: "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
-  memberCount: number;
+  myRole?: "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
+  memberCount?: number;
 }
 
 interface UseWorkspacesResult {

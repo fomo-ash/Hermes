@@ -31,10 +31,10 @@ export default function DashboardRedirectPage() {
 
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#090d16] text-slate-400 font-sans">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-paper text-graphite font-sans">
       <div className="flex items-center gap-3">
-        <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
-        <span className="text-sm font-semibold tracking-wider uppercase text-slate-300 animate-pulse">
+        <Loader2 className="w-6 h-6 animate-spin text-accent-ink" />
+        <span className="text-sm font-semibold tracking-wider uppercase text-graphite animate-pulse">
           Entering Hermes...
         </span>
       </div>

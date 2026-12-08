@@ -1,7 +1,7 @@
 "use client";
 
 import { use, useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { ChatNavigation } from "../../../../../components/chat/ChatNavigation";
 import { MessageCircle, Plus, Send, Users } from "lucide-react";
 import { api } from "../../../../../lib/auth";
 import { useAuth } from "../../../../../hooks/use-auth";
@@ -261,50 +261,63 @@ export default function GroupsPage({ params }: { params: Promise<{ workspaceSlug
     finally { setBusy(false); }
   };
 
-  return <div className="flex h-full min-h-0 bg-slate-950 text-slate-100">
-    <aside className="w-72 shrink-0 border-r border-slate-800 bg-slate-900/60 flex flex-col">
-      <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-        <div className="flex items-center gap-2"><Users className="w-5 h-5 text-blue-400" /><h1 className="font-semibold">Group chats</h1></div>
-        <button aria-label="Create group" title="Create group" onClick={() => setShowCreate((value) => !value)} className="p-1 rounded hover:bg-slate-800"><Plus className="w-5 h-5" /></button>
-      </div>
-      <div className="px-4 py-2 text-xs text-blue-300"><Link href={`/${workspaceSlug}/chat`}>Direct messages</Link></div>
-      {showCreate && <form onSubmit={create} className="p-3 border-b border-slate-800 space-y-2">
-        <input aria-label="Group name" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} placeholder="Group name" className="w-full p-2 rounded bg-slate-800 text-sm" />
-        <input aria-label="Description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} placeholder="Description (optional)" className="w-full p-2 rounded bg-slate-800 text-sm" />
+  return <section aria-label="Chat" className="flex h-full min-h-0 flex-col">
+    <ChatNavigation
+      workspaceSlug={workspaceSlug}
+      groups
+      action={
+        <button
+          type="button"
+          aria-expanded={showCreate}
+          aria-controls="new-group"
+          onClick={() => setShowCreate((value) => !value)}
+          className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-accent-ink hover:bg-accent-wash"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          New group
+        </button>
+      }
+    />
+    <div className="flex min-h-0 flex-1 flex-col text-ink lg:flex-row">
+    {(showCreate || groups.length > 0) && <aside aria-label="Group conversations" className="flex w-full shrink-0 flex-col border-b border-line bg-sheet max-lg:max-h-[35dvh] max-lg:overflow-auto lg:w-64 lg:border-b-0 lg:border-r">
+      {showCreate && <form id="new-group" onSubmit={create} className="p-3 border-b border-line space-y-2">
+        <input aria-label="Group name" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} placeholder="Group name" className="w-full p-2 rounded bg-wash text-sm placeholder-stone" />
+        <input aria-label="Description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} placeholder="Description (optional)" className="w-full p-2 rounded bg-wash text-sm placeholder-stone" />
         <div className="max-h-32 overflow-y-auto text-xs space-y-1">{workspaceMembers.filter((member) => member.userId !== user?.id).map((member) => <label key={member.userId} className="flex gap-2 items-center"><input type="checkbox" checked={selectedIds.includes(member.userId)} onChange={(event) => setSelectedIds((previous) => event.target.checked ? [...previous, member.userId] : previous.filter((id) => id !== member.userId))} />{member.name}</label>)}</div>
-        <button disabled={busy || !title.trim() || selectedIds.length === 0} className="w-full rounded bg-blue-600 disabled:opacity-50 p-2 text-sm">Create group</button>
+        <button disabled={busy || !title.trim() || selectedIds.length === 0} className="w-full rounded bg-accent text-white disabled:opacity-50 p-2 text-sm">Create group</button>
       </form>}
-      <div className="flex-1 overflow-y-auto p-2">{groups.map((group) => <button key={group.id} onClick={() => void openGroup(group)} className={`w-full p-3 rounded-lg text-left flex items-center gap-2 ${active?.id === group.id ? "bg-blue-600/20 text-blue-200" : "hover:bg-slate-800"}`}>
-        <Users className="w-4 h-4 shrink-0" /><span className="truncate flex-1 text-sm">{group.title}</span>{group.unreadCount > 0 && <span className="rounded-full bg-blue-600 px-2 text-xs">{group.unreadCount}</span>}
-      </button>)}</div>
-    </aside>
-    <main className="flex-1 min-w-0 flex flex-col">
+      {groups.length > 0 && <div className="flex-1 min-h-0 overflow-y-auto p-2">{groups.map((group) => <button key={group.id} onClick={() => void openGroup(group)} className={`w-full p-3 rounded-lg text-left flex items-center gap-2 ${active?.id === group.id ? "bg-accent-wash text-accent-ink" : "hover:bg-wash"}`}>
+        <Users className="w-4 h-4 shrink-0" /><span className="truncate flex-1 text-sm">{group.title}</span>{group.unreadCount > 0 && <span className="rounded-full bg-accent px-2 text-xs text-white">{group.unreadCount}</span>}
+      </button>)}</div>}
+    </aside>}
+    <section aria-label="Group conversation" className="flex-1 min-w-0 min-h-0 flex flex-col">
       {active ? <>
-        <header className="min-h-16 border-b border-slate-800 px-6 flex items-center justify-between">
-          <div><h2 className="font-semibold">{active.title}</h2><p className="text-xs text-slate-400">{active.members.length} members{active.description ? ` · ${active.description}` : ""}</p></div>
-          <button onClick={() => setShowManage((value) => !value)} className="text-sm text-blue-300 hover:text-blue-200">Members</button>
+        <header className="min-h-16 border-b border-line px-6 flex items-center justify-between">
+          <div><h2 className="font-semibold">{active.title}</h2><p className="text-xs text-graphite">{active.members.length} members{active.description ? ` · ${active.description}` : ""}</p></div>
+          <button onClick={() => setShowManage((value) => !value)} className="text-sm text-accent-ink hover:text-accent-ink">Members</button>
         </header>
-        {showManage && <section className="border-b border-slate-800 p-4 space-y-3 bg-slate-900/60 text-sm">
+        {showManage && <section className="border-b border-line p-4 space-y-3 bg-white text-sm">
           {active.members.map((member) => <div key={member.userId} className="flex items-center gap-2">
-            <span className="flex-1">{member.user.name} <span className="text-slate-400">({member.role.toLowerCase()})</span></span>
-            {active.myRole === "OWNER" && member.role !== "OWNER" && <select aria-label={`Role for ${member.user.name}`} value={member.role} disabled={busy} onChange={(event) => void changeGroup(async () => { await api.patch(`${base}/groups/${active.id}/members/${member.userId}/role`, { role: event.target.value }); })} className="bg-slate-800 rounded p-1"><option value="MEMBER">Member</option><option value="ADMIN">Admin</option><option value="OWNER">Owner</option></select>}
-            {(member.userId === user?.id && member.role !== "OWNER" || member.userId !== user?.id && (active.myRole === "OWNER" || active.myRole === "ADMIN" && member.role === "MEMBER")) && <button disabled={busy} onClick={() => void changeGroup(async () => { await api.delete(`${base}/groups/${active.id}/members/${member.userId}`); })} className="text-red-300">{member.userId === user?.id ? "Leave" : "Remove"}</button>}
+            <span className="flex-1">{member.user.name} <span className="text-graphite">({member.role.toLowerCase()})</span></span>
+            {active.myRole === "OWNER" && member.role !== "OWNER" && <select aria-label={`Role for ${member.user.name}`} value={member.role} disabled={busy} onChange={(event) => void changeGroup(async () => { await api.patch(`${base}/groups/${active.id}/members/${member.userId}/role`, { role: event.target.value }); })} className="bg-wash rounded p-1"><option value="MEMBER">Member</option><option value="ADMIN">Admin</option><option value="OWNER">Owner</option></select>}
+            {(member.userId === user?.id && member.role !== "OWNER" || member.userId !== user?.id && (active.myRole === "OWNER" || active.myRole === "ADMIN" && member.role === "MEMBER")) && <button disabled={busy} onClick={() => void changeGroup(async () => { await api.delete(`${base}/groups/${active.id}/members/${member.userId}`); })} className="text-negative">{member.userId === user?.id ? "Leave" : "Remove"}</button>}
           </div>)}
-          {active.myRole !== "MEMBER" && <div className="flex gap-2"><select aria-label="Add member" value={newMemberId} onChange={(event) => setNewMemberId(event.target.value)} className="bg-slate-800 rounded p-1 flex-1"><option value="">Choose a workspace member</option>{workspaceMembers.filter((member) => !active.members.some((current) => current.userId === member.userId)).map((member) => <option key={member.userId} value={member.userId}>{member.name}</option>)}</select><button disabled={!newMemberId || busy} onClick={() => void changeGroup(async () => { await api.post(`${base}/groups/${active.id}/members`, { userIds: [newMemberId] }); setNewMemberId(""); })} className="text-blue-300 disabled:opacity-50">Add</button></div>}
-          {active.myRole !== "MEMBER" && <button disabled={busy} onClick={() => { const name = window.prompt("New group name", active.title); if (name?.trim()) void changeGroup(async () => { await api.patch(`${base}/groups/${active.id}`, { title: name.trim() }); }); }} className="text-blue-300 mr-4">Rename group</button>}
-          {active.myRole === "OWNER" && <button disabled={busy} onClick={() => { if (window.confirm(`Delete ${active.title} and all its messages?`)) void changeGroup(async () => { await api.delete(`${base}/groups/${active.id}`); }); }} className="text-red-300">Delete group</button>}
+          {active.myRole !== "MEMBER" && <div className="flex gap-2"><select aria-label="Add member" value={newMemberId} onChange={(event) => setNewMemberId(event.target.value)} className="bg-wash rounded p-1 flex-1"><option value="">Choose a workspace member</option>{workspaceMembers.filter((member) => !active.members.some((current) => current.userId === member.userId)).map((member) => <option key={member.userId} value={member.userId}>{member.name}</option>)}</select><button disabled={!newMemberId || busy} onClick={() => void changeGroup(async () => { await api.post(`${base}/groups/${active.id}/members`, { userIds: [newMemberId] }); setNewMemberId(""); })} className="text-accent-ink disabled:opacity-50">Add</button></div>}
+          {active.myRole !== "MEMBER" && <button disabled={busy} onClick={() => { const name = window.prompt("New group name", active.title); if (name?.trim()) void changeGroup(async () => { await api.patch(`${base}/groups/${active.id}`, { title: name.trim() }); }); }} className="text-accent-ink mr-4">Rename group</button>}
+          {active.myRole === "OWNER" && <button disabled={busy} onClick={() => { if (window.confirm(`Delete ${active.title} and all its messages?`)) void changeGroup(async () => { await api.delete(`${base}/groups/${active.id}`); }); }} className="text-negative">Delete group</button>}
         </section>}
-        {error && <p role="alert" className="px-6 py-2 text-sm text-red-300">{error}</p>}
+        {error && <p role="alert" className="px-6 py-2 text-sm text-negative">{error}</p>}
         <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
-          {hasMore && <button disabled={loading} onClick={() => void loadOlder()} className="block mx-auto text-sm text-blue-300 disabled:opacity-50">Load older messages</button>}
-          {loading && messages.length === 0 ? <p className="text-sm text-slate-400">Loading messages...</p> : messages.length === 0 ? <p className="text-sm text-slate-400 text-center mt-10">Start the conversation.</p> : messages.map((message) => <div key={message.id} className={`flex gap-2 ${message.senderId === user?.id ? "justify-end" : "justify-start"}`}>
+          {hasMore && <button disabled={loading} onClick={() => void loadOlder()} className="block mx-auto text-sm text-accent-ink disabled:opacity-50">Load older messages</button>}
+          {loading && messages.length === 0 ? <p className="text-sm text-graphite">Loading messages...</p> : messages.length === 0 ? <p className="text-sm text-graphite text-center mt-10">Start the conversation.</p> : messages.map((message) => <div key={message.id} className={`flex gap-2 ${message.senderId === user?.id ? "justify-end" : "justify-start"}`}>
             {message.senderId !== user?.id && <UserAvatar name={message.sender.name} image={message.sender.imageUrl} size="xs" />}
-            <div className={`max-w-[70%] rounded-2xl p-3 text-sm ${message.senderId === user?.id ? "bg-blue-600" : "bg-slate-800"}`}><div className="text-xs opacity-70 mb-1">{message.sender.name}</div><p className="whitespace-pre-wrap break-words">{message.content}</p><time className="block text-right text-[10px] opacity-60 mt-1">{new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
+            <div className={`max-w-[70%] rounded-xl p-3 text-sm ${message.senderId === user?.id ? "bg-accent text-white" : "bg-wash"}`}><div className="text-xs opacity-70 mb-1">{message.sender.name}</div><p className="whitespace-pre-wrap break-words">{message.content}</p><time className="block text-right text-[10px] opacity-60 mt-1">{new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
           </div>)}<div ref={bottomRef} />
         </div>
-        {typingIds.length > 0 && <p className="px-6 py-1 text-xs text-slate-400">{typingIds.map((id) => active.members.find((member) => member.userId === id)?.user.name ?? "Someone").join(", ")} {typingIds.length === 1 ? "is" : "are"} typing...</p>}
-        <form onSubmit={send} className="p-4 border-t border-slate-800 flex gap-2"><input aria-label="Message" value={input} onChange={(event) => updateInput(event.target.value)} placeholder={`Message ${active.title}...`} className="flex-1 min-w-0 rounded-xl bg-slate-800 p-3 text-sm" /><button aria-label="Send" disabled={busy || !input.trim()} className="rounded-xl bg-blue-600 p-3 disabled:opacity-50"><Send className="w-4 h-4" /></button></form>
-      </> : <div className="flex-1 flex flex-col items-center justify-center text-slate-400"><MessageCircle className="w-10 h-10 mb-3" /><p>Select a group or create one.</p>{error && <p role="alert" className="text-red-300 text-sm mt-2">{error}</p>}</div>}
-    </main>
-  </div>;
+        {typingIds.length > 0 && <p className="px-6 py-1 text-xs text-graphite">{typingIds.map((id) => active.members.find((member) => member.userId === id)?.user.name ?? "Someone").join(", ")} {typingIds.length === 1 ? "is" : "are"} typing...</p>}
+        <form onSubmit={send} className="p-4 border-t border-line flex gap-2"><input aria-label="Message" value={input} onChange={(event) => updateInput(event.target.value)} placeholder={`Message ${active.title}...`} className="flex-1 min-w-0 rounded-xl bg-wash p-3 text-sm" /><button aria-label="Send" disabled={busy || !input.trim()} className="rounded-xl bg-accent p-3 text-white disabled:opacity-50"><Send className="w-4 h-4" /></button></form>
+      </> : <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-graphite"><MessageCircle className="w-10 h-10 mb-3" /><p>Select a group or create one.</p>{error && <p role="alert" className="text-negative text-sm mt-2">{error}</p>}</div>}
+    </section>
+    </div>
+  </section>;
 }

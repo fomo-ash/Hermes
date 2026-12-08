@@ -151,8 +151,8 @@ export default function OnboardingPage() {
 
   if (pageLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#090d16] text-slate-400">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-500 mr-2" />
+      <div className="min-h-screen flex items-center justify-center bg-paper text-graphite">
+        <Loader2 className="w-8 h-8 animate-spin text-accent-ink mr-2" />
         <span>Loading secure onboarding session...</span>
       </div>
     );
@@ -174,16 +174,16 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_0%,#1e1b4b_0%,#090d16_70%)]">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-paper">
       {/* Header section */}
       <div className="flex flex-col items-center mb-8">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 flex items-center justify-center text-white font-extrabold text-2xl shadow-[0_4px_14px_rgba(99,102,241,0.4)] mb-4 select-none">
+        <div className="w-12 h-12 rounded-xl bg-accent flex items-center justify-center text-white font-extrabold text-2xl mb-4 select-none">
           H
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-50 mb-2 text-center">
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink mb-2 text-center">
           {stepTitles[step]}
         </h1>
-        <p className="text-sm text-slate-400 text-center max-w-xs leading-relaxed">
+        <p className="text-sm text-graphite text-center max-w-xs leading-relaxed">
           {stepSubtitles[step]}
         </p>
 
@@ -193,17 +193,17 @@ export default function OnboardingPage() {
             <div
               key={s}
               className={`h-1.5 rounded-full transition-all duration-300 ${
-                s === step ? "w-6 bg-indigo-500" : "w-1.5 bg-white/15"
+                s === step ? "w-6 bg-accent" : "w-1.5 bg-wash"
               }`}
             />
           ))}
         </div>
       </div>
 
-      <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl p-8 shadow-2xl w-full max-w-md">
+      <div className="bg-sheet border border-line rounded-xl p-8 w-full max-w-md">
         {errorMessage && (
-          <div className="mb-4 p-3 bg-red-950/50 border border-red-500/30 text-red-200 text-sm rounded-lg flex items-center gap-2">
-            <XCircle className="w-4 h-4 text-red-400 shrink-0" />
+          <div className="mb-4 p-3 bg-negative-wash border border-line-strong text-negative text-sm rounded-lg flex items-center gap-2">
+            <XCircle className="w-4 h-4 text-negative shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -212,17 +212,17 @@ export default function OnboardingPage() {
           /* ================= STEP 1: USERNAME ================= */
           <form onSubmit={handleNextStep} className="space-y-6">
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+              <label className="text-xs font-semibold text-graphite uppercase tracking-wider block">
                 Username
               </label>
               <div className="relative flex items-center">
-                <AtSign className="w-5 h-5 text-slate-500 absolute left-3 pointer-events-none" />
+                <AtSign className="w-5 h-5 text-stone absolute left-3 pointer-events-none" />
                 <input
                   type="text"
                   value={username}
                   onChange={handleUsernameChange}
                   placeholder="e.g. alex_rivera"
-                  className="w-full h-12 pl-10 pr-10 bg-slate-950 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                  className="w-full h-12 pl-10 pr-10 bg-paper border border-line rounded-lg text-ink text-sm focus:outline-none focus:border-accent transition-colors"
                   autoFocus
                   required
                 />
@@ -230,28 +230,28 @@ export default function OnboardingPage() {
                 {/* Inline loading and availability check indicators */}
                 <div className="absolute right-3">
                   {isChecking && (
-                    <Loader2 className="w-5 h-5 text-indigo-400 animate-spin" />
+                    <Loader2 className="w-5 h-5 text-accent-ink animate-spin" />
                   )}
                   {!isChecking && isAvailable === true && (
-                    <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    <CheckCircle2 className="w-5 h-5 text-positive" />
                   )}
                   {!isChecking && isAvailable === false && (
-                    <XCircle className="w-5 h-5 text-red-500" />
+                    <XCircle className="w-5 h-5 text-negative" />
                   )}
                 </div>
               </div>
 
               {/* Status helper text */}
               {!isChecking && isAvailable === true && (
-                <p className="text-xs text-green-400">Username is available.</p>
+                <p className="text-xs text-positive">Username is available.</p>
               )}
               {!isChecking && isAvailable === false && (
-                <p className="text-xs text-red-400">
+                <p className="text-xs text-negative">
                   Username is already taken.
                 </p>
               )}
               {username.length > 0 && username.length < 3 && (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-stone">
                   Username must be at least 3 characters.
                 </p>
               )}
@@ -260,7 +260,7 @@ export default function OnboardingPage() {
             <button
               type="submit"
               disabled={!isAvailable || isChecking || username.length < 3}
-              className="inline-flex items-center justify-center w-full h-12 px-5 bg-white text-slate-900 border border-white/20 rounded-lg cursor-pointer font-semibold text-sm transition-all duration-200 shadow-sm hover:bg-slate-50 hover:border-indigo-500 hover:-translate-y-0.5 hover:shadow-[0_8px_16px_rgba(99,102,241,0.15)] active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+              className="inline-flex items-center justify-center w-full h-12 px-5 bg-white text-ink border border-line-strong rounded-lg cursor-pointer font-semibold text-sm transition-all duration-200 shadow-sm hover:bg-paper hover:border-accent hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
             >
               Continue
               <ArrowRight className="w-4 h-4 ml-2" />
@@ -272,7 +272,7 @@ export default function OnboardingPage() {
           /* ================= STEP 2: AVATAR ================= */
           <form onSubmit={handleAvatarNext} className="space-y-6">
             <div className="flex flex-col items-center mb-6">
-              <div className="w-24 h-24 rounded-full bg-slate-950 border-2 border-white/10 overflow-hidden flex items-center justify-center shadow-inner relative group">
+              <div className="w-24 h-24 rounded-full bg-paper border-2 border-line overflow-hidden flex items-center justify-center shadow-inner relative group">
                 {imageUrl ? (
                   <img
                     src={imageUrl}
@@ -284,23 +284,23 @@ export default function OnboardingPage() {
                     }}
                   />
                 ) : (
-                  <ImageIcon className="w-8 h-8 text-slate-600" />
+                  <ImageIcon className="w-8 h-8 text-stone" />
                 )}
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+              <label className="text-xs font-semibold text-graphite uppercase tracking-wider block">
                 Avatar Image URL
               </label>
               <div className="relative flex items-center">
-                <ImageIcon className="w-5 h-5 text-slate-500 absolute left-3 pointer-events-none" />
+                <ImageIcon className="w-5 h-5 text-stone absolute left-3 pointer-events-none" />
                 <input
                   type="url"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                   placeholder="https://example.com/avatar.jpg"
-                  className="w-full h-12 pl-10 pr-4 bg-slate-950 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                  className="w-full h-12 pl-10 pr-4 bg-paper border border-line rounded-lg text-ink text-sm focus:outline-none focus:border-accent transition-colors"
                 />
               </div>
             </div>
@@ -308,7 +308,7 @@ export default function OnboardingPage() {
             <div className="flex flex-col gap-3">
               <button
                 type="submit"
-                className="inline-flex items-center justify-center w-full h-12 px-5 bg-white text-slate-900 border border-white/20 rounded-lg cursor-pointer font-semibold text-sm transition-all duration-200 shadow-sm hover:bg-slate-50 hover:border-indigo-500 hover:-translate-y-0.5 hover:shadow-[0_8px_16px_rgba(99,102,241,0.15)] active:translate-y-0"
+                className="inline-flex items-center justify-center w-full h-12 px-5 bg-white text-ink border border-line-strong rounded-lg cursor-pointer font-semibold text-sm transition-all duration-200 shadow-sm hover:bg-paper hover:border-accent hover:-translate-y-0.5 active:translate-y-0"
               >
                 Continue
                 <ArrowRight className="w-4 h-4 ml-2" />
@@ -316,7 +316,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={handleAvatarSkip}
-                className="inline-flex items-center justify-center w-full h-12 px-5 bg-transparent text-slate-400 hover:text-white hover:bg-white/5 border border-transparent rounded-lg cursor-pointer font-semibold text-sm transition-all"
+                className="inline-flex items-center justify-center w-full h-12 px-5 bg-transparent text-graphite hover:text-ink hover:bg-wash border border-transparent rounded-lg cursor-pointer font-semibold text-sm transition-all"
               >
                 Skip for now
               </button>
@@ -328,7 +328,7 @@ export default function OnboardingPage() {
           /* ================= STEP 3: WORKSPACE ================= */
           <form onSubmit={handleCompleteSetup} className="space-y-6">
             {/* Mode Selector Tabs */}
-            <div className="flex bg-slate-950 p-1 rounded-lg border border-white/5 mb-4">
+            <div className="flex bg-paper p-1 rounded-lg border border-line mb-4">
               <button
                 type="button"
                 onClick={() => {
@@ -337,8 +337,8 @@ export default function OnboardingPage() {
                 }}
                 className={`flex-1 py-2 text-xs font-semibold rounded-md transition-all ${
                   workspaceMode === "create"
-                    ? "bg-white/10 text-white shadow-sm"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-accent-wash text-accent-ink shadow-sm"
+                    : "text-graphite hover:text-ink"
                 }`}
               >
                 Create Workspace
@@ -351,8 +351,8 @@ export default function OnboardingPage() {
                 }}
                 className={`flex-1 py-2 text-xs font-semibold rounded-md transition-all ${
                   workspaceMode === "join"
-                    ? "bg-white/10 text-white shadow-sm"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-accent-wash text-accent-ink shadow-sm"
+                    : "text-graphite hover:text-ink"
                 }`}
               >
                 Join Workspace
@@ -361,44 +361,44 @@ export default function OnboardingPage() {
 
             {workspaceMode === "create" ? (
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+                <label className="text-xs font-semibold text-graphite uppercase tracking-wider block">
                   Workspace Name
                 </label>
                 <div className="relative flex items-center">
-                  <Building2 className="w-5 h-5 text-slate-500 absolute left-3 pointer-events-none" />
+                  <Building2 className="w-5 h-5 text-stone absolute left-3 pointer-events-none" />
                   <input
                     type="text"
                     value={workspaceName}
                     onChange={(e) => setWorkspaceName(e.target.value)}
                     placeholder="Acme Inc."
-                    className="w-full h-12 pl-10 pr-4 bg-slate-950 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                    className="w-full h-12 pl-10 pr-4 bg-paper border border-line rounded-lg text-ink text-sm focus:outline-none focus:border-accent transition-colors"
                     autoFocus
                     required
                   />
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-stone">
                   You can create additional workspaces later.
                 </p>
               </div>
             ) : (
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+                <label className="text-xs font-semibold text-graphite uppercase tracking-wider block">
                   Workspace Invite Code
                 </label>
                 <div className="relative flex items-center">
-                  <AtSign className="w-5 h-5 text-slate-500 absolute left-3 pointer-events-none" />
+                  <AtSign className="w-5 h-5 text-stone absolute left-3 pointer-events-none" />
                   <input
                     type="text"
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase())}
                     placeholder="e.g. A1B2C3D4"
                     maxLength={8}
-                    className="w-full h-12 pl-10 pr-4 bg-slate-950 border border-white/10 rounded-lg text-white font-mono text-sm tracking-widest focus:outline-none focus:border-indigo-500 transition-colors"
+                    className="w-full h-12 pl-10 pr-4 bg-paper border border-line rounded-lg text-white font-mono text-sm tracking-widest focus:outline-none focus:border-accent transition-colors"
                     autoFocus
                     required
                   />
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-stone">
                   Ask your workspace administrator for the 8-character invite code.
                 </p>
               </div>
@@ -412,7 +412,7 @@ export default function OnboardingPage() {
                   (workspaceMode === "create" && workspaceName.trim().length < 3) ||
                   (workspaceMode === "join" && inviteCode.trim().length !== 8)
                 }
-                className="inline-flex items-center justify-center w-full h-12 px-5 bg-white text-slate-900 border border-white/20 rounded-lg cursor-pointer font-semibold text-sm transition-all duration-200 shadow-sm hover:bg-slate-50 hover:border-indigo-500 hover:-translate-y-0.5 hover:shadow-[0_8px_16px_rgba(99,102,241,0.15)] active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center w-full h-12 px-5 bg-white text-ink border border-line-strong rounded-lg cursor-pointer font-semibold text-sm transition-all duration-200 shadow-sm hover:bg-paper hover:border-accent hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>
@@ -427,7 +427,7 @@ export default function OnboardingPage() {
                 type="button"
                 onClick={() => setStep(2)}
                 disabled={isSubmitting}
-                className="inline-flex items-center justify-center w-full h-12 px-5 bg-transparent text-slate-400 hover:text-white hover:bg-white/5 border border-transparent rounded-lg cursor-pointer font-semibold text-sm transition-all disabled:opacity-50"
+                className="inline-flex items-center justify-center w-full h-12 px-5 bg-transparent text-graphite hover:text-ink hover:bg-wash border border-transparent rounded-lg cursor-pointer font-semibold text-sm transition-all disabled:opacity-50"
               >
                 Back
               </button>
