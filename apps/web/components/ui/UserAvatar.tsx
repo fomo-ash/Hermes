@@ -27,24 +27,19 @@ const dotSizeMap = {
   xl: "h-4 w-4 border-2",
 };
 
-// Deterministic gradients based on user name
-const gradients = [
-  "from-blue-500 to-indigo-600",
-  "from-purple-500 to-pink-600",
-  "from-emerald-500 to-teal-600",
-  "from-amber-500 to-orange-600",
-  "from-rose-500 to-red-600",
-  "from-cyan-500 to-blue-600",
+const tones = [
+  "bg-accent-wash",
+  "bg-positive-wash",
+  "bg-caution-wash",
+  "bg-wash",
 ];
 
-function getGradient(name?: string | null) {
-  if (!name) return gradients[0];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const index = Math.abs(hash) % gradients.length;
-  return gradients[index];
+function avatarTone(name: string) {
+  const seed = Array.from(name).reduce(
+    (sum, letter) => sum + (letter.codePointAt(0) ?? 0),
+    0,
+  );
+  return tones[seed % tones.length];
 }
 
 export function UserAvatar({
@@ -57,7 +52,7 @@ export function UserAvatar({
 }: UserAvatarProps) {
   const [imgError, setImgError] = useState(false);
   const initial = name?.trim() ? name.trim().charAt(0).toUpperCase() : "?";
-  const gradient = getGradient(name);
+  const tone = avatarTone(name ?? "");
 
   return (
     <div
@@ -68,11 +63,11 @@ export function UserAvatar({
           src={image}
           alt={name || "User Avatar"}
           onError={() => setImgError(true)}
-          className={`${sizeMap[size]} rounded-full object-cover ring-1 ring-white/10`}
+          className={`${sizeMap[size]} rounded-full object-cover ring-1 ring-line`}
         />
       ) : (
         <div
-          className={`${sizeMap[size]} rounded-full bg-gradient-to-br ${gradient} flex items-center justify-center text-white font-bold tracking-wider shadow-inner ring-1 ring-white/10`}
+          className={`${sizeMap[size]} rounded-full ${tone} flex items-center justify-center text-ink font-semibold`}
         >
           {initial}
         </div>
@@ -81,13 +76,9 @@ export function UserAvatar({
       {/* Real-time Presence Status Indicator */}
       {showPresence && (
         <span
-          className={`absolute bottom-0 right-0 rounded-full border-slate-900 transition-all duration-300 ${
+          className={`absolute bottom-0 right-0 rounded-full border-white transition-all duration-300 ${
             dotSizeMap[size]
-          } ${
-            isOnline
-              ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] ring-1 ring-emerald-400/40"
-              : "bg-slate-500"
-          }`}
+          } ${isOnline ? "bg-positive" : "bg-stone"}`}
           title={
             isOnline
               ? `${name || "User"} is Online`

@@ -2,6 +2,7 @@
 
 import { use } from "react";
 import { usePathname } from "next/navigation";
+import { WORKSPACE_FEATURES } from "../../../config/navigation";
 import { AppShell } from "../../../components/layout";
 import { SocketProvider } from "../../../providers/SocketProvider";
 
@@ -19,23 +20,14 @@ export default function WorkspaceLayout({
   const pathname = usePathname();
   const { workspaceSlug } = use(params);
 
-  // Determine the active section based on the current pathname
-  const getActiveSection = (): string => {
-    if (pathname.includes("/chat")) return "chat";
-    if (pathname.includes("/projects")) return "projects";
-    if (pathname.includes("/members")) return "members";
-    if (pathname.includes("/knowledge")) return "knowledge";
-    if (pathname.includes("/notifications")) return "notifications";
-    if (pathname.includes("/inbox")) return "inbox";
-    if (pathname.includes("/settings")) return "settings";
-    return "dashboard";
-  };
+  const section = pathname.split("/")[2];
+  const activeSection = WORKSPACE_FEATURES.find(({ href }) => href === section)?.href ?? "dashboard";
 
   return (
     <SocketProvider>
       <AppShell
         workspaceSlug={workspaceSlug}
-        activeSection={getActiveSection()}
+        activeSection={activeSection}
         workspaceName="Nexus"
       >
         {children}

@@ -1,9 +1,10 @@
 "use client";
 
-import { ReactNode } from "react";
-import { SidebarRail } from "./SidebarRail";
+import { useRef, useState, type ReactNode } from "react";
+import { Aperture } from "lucide-react";
 import { SidebarPanel } from "./SidebarPanel";
 import { WorkspaceHeader } from "./WorkspaceHeader";
+import styles from "./workspace.module.css";
 
 interface AppShellProps {
   children: ReactNode;
@@ -18,28 +19,75 @@ export function AppShell({
   activeSection,
   workspaceName,
 }: AppShellProps) {
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  function closeNavigation() {
+    if (!navigationOpen) return;
+    setNavigationOpen(false);
+    if (toggleRef.current?.getClientRects().length) toggleRef.current.focus();
+  }
+
   return (
-    <div className="flex h-screen bg-slate-950">
-      {/* Sidebar Rail - Fixed */}
-      <SidebarRail workspaceSlug={workspaceSlug} />
-
-      {/* Sidebar Panel - Fixed */}
-      <SidebarPanel
-        workspaceSlug={workspaceSlug}
-        activeSection={activeSection}
-      />
-
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col ml-80">
-        {/* Header - Fixed */}
+    <div className={styles.shell}>
+      <div className={styles.toolbar}>
+        <button
+          ref={toggleRef}
+          type="button"
+          className={styles.toggle}
+          aria-label={
+            navigationOpen
+              ? "Close workspace navigation"
+              : "Open workspace navigation"
+          }
+          aria-controls="workspace-navigation"
+          aria-expanded={navigationOpen}
+          onClick={() => {
+            if (navigationOpen) {
+              closeNavigation();
+              return;
+            }
+            setNavigationOpen(true);
+            requestAnimationFrame(() => {
+              document
+                .querySelector<HTMLElement>(
+                  '#workspace-navigation [aria-current="location"]',
+                )
+                ?.focus({ preventScroll: true });
+            });
+          }}
+        >
+          <Aperture size={20} aria-hidden="true" />
+        </button>
         <WorkspaceHeader
           workspaceSlug={workspaceSlug}
           workspaceName={workspaceName}
+          activeSection={activeSection}
         />
-
-        {/* Page Content - Scrollable */}
-        <main className="flex-1 overflow-auto pt-14">
-          <div className="min-h-full">{children}</div>
+      </div>
+      <div className={styles.body}>
+        <SidebarPanel
+          workspaceSlug={workspaceSlug}
+          activeSection={activeSection}
+          open={navigationOpen}
+          onClose={closeNavigation}
+        />
+        {navigationOpen && (
+          <div
+            className={styles.backdrop}
+            aria-hidden="true"
+            onClick={closeNavigation}
+          />
+        )}
+        <main
+          className={styles.content}
+          data-view={activeSection}
+          onFocusCapture={() => {
+            if (navigationOpen && toggleRef.current?.getClientRects().length)
+              setNavigationOpen(false);
+          }}
+        >
+          {children}
         </main>
       </div>
     </div>

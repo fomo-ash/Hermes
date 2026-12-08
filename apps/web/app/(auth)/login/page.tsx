@@ -35,21 +35,21 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_0%,#1e1b4b_0%,#090d16_70%)]">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-paper">
       <div className="flex flex-col items-center mb-8">
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-50 mb-2 text-center">
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink mb-2 text-center">
           Welcome to Hermes
         </h1>
-        <p className="text-sm text-slate-400 text-center max-w-xs leading-relaxed">
+        <p className="text-sm text-graphite text-center max-w-xs leading-relaxed">
           Sign in to your workspace to continue.
         </p>
       </div>
 
-      <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl p-8 shadow-2xl w-full max-w-md">
+      <div className="bg-sheet border border-line rounded-xl p-8 w-full max-w-md">
         <div className="flex flex-col gap-4">
           <button
             onClick={handleGoogleAuth}
-            className="inline-flex items-center justify-center w-full h-12 px-5 bg-white text-slate-900 border border-white/20 rounded-lg cursor-pointer font-semibold text-sm transition-all duration-200 shadow-sm hover:bg-slate-50 hover:border-indigo-500 hover:-translate-y-0.5 hover:shadow-[0_8px_16px_rgba(99,102,241,0.15)] active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center w-full h-12 px-5 bg-white text-ink border border-line-strong rounded-lg cursor-pointer font-semibold text-sm transition-all duration-200 shadow-sm hover:bg-paper hover:border-accent hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={isLoading}
           >
             {!isLoading && <GoogleIcon />}
@@ -57,14 +57,14 @@ export default function LoginPage() {
           </button>
         </div>
 
-        <p className="text-sm text-slate-400 text-center mt-5">
+        <p className="text-sm text-graphite text-center mt-5">
           Don't have an account?{" "}
-          <Link href="/sign-up" className="text-indigo-400 hover:text-indigo-300 font-semibold no-underline hover:underline transition-colors">
+          <Link href="/sign-up" className="text-accent-ink hover:text-accent-ink font-semibold no-underline hover:underline transition-colors">
             Sign Up
           </Link>
         </p>
 
-        <p className="text-xs text-slate-500 text-center mt-6 leading-relaxed">
+        <p className="text-xs text-stone text-center mt-6 leading-relaxed">
           By continuing, you agree to our Terms of Service and Privacy Policy.
         </p>
       </div>

@@ -2,14 +2,18 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ExperienceNav } from "../../../components/experience/ExperienceNav";
+import { OrbitArt } from "../../../components/experience/OrbitArt";
+import { GamesCard } from "../../../components/experience/GamesCard";
 import { useWorkspaces } from "../../../hooks/use-workspaces";
 import { useAuth } from "../../../hooks/use-auth";
 import { api } from "../../../lib/auth";
-import { Plus, ArrowRight, Loader2, LogOut, LayoutGrid, AlertCircle } from "lucide-react";
+import { Plus, ArrowRight, Loader2 } from "lucide-react";
 
 export default function WorkspacesPage() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const { workspaces, isLoading, error, refetch } = useWorkspaces();
 
   // Create workspace modal states
@@ -24,129 +28,135 @@ export default function WorkspacesPage() {
   const [isJoining, setIsJoining] = useState(false);
   const [joinErrorMsg, setJoinErrorMsg] = useState("");
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#090d16] text-slate-400 font-sans">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-500 mb-2" />
-        <span>Loading workspaces...</span>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_50%_0%,#1e1b4b_0%,#090d16_70%)] py-12 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-2xl mx-auto space-y-8">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg">
-              H
-            </div>
-            <div>
-              <h1 className="text-2xl font-extrabold text-slate-50">Workspaces</h1>
-              <p className="text-xs text-slate-400">Signed in as {user?.email}</p>
+    <div className="experience-page">
+      <ExperienceNav>
+        <button type="button" onClick={logout}>
+          Sign out
+        </button>
+      </ExperienceNav>
+      <main className="experience-container">
+        <section className="workspace-intro">
+          <div>
+            <h1>Your workspaces</h1>
+            <p>
+              Open a team space to pick up the conversation and get back to your
+              projects.
+            </p>
+            <div className="experience-actions">
+              <button
+                type="button"
+                className="experience-button"
+                onClick={() => setCreateModalOpen(true)}
+              >
+                <Plus size={17} aria-hidden="true" /> Create workspace
+              </button>
+              <button
+                type="button"
+                className="experience-text-link"
+                onClick={() => setJoinModalOpen(true)}
+              >
+                Join with a code
+              </button>
             </div>
           </div>
-          <button
-            onClick={logout}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 transition-all text-xs font-semibold"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            Sign Out
-          </button>
-        </div>
+          <OrbitArt />
+        </section>
 
-        {error && (
-          <div className="p-4 bg-red-950/50 border border-red-500/30 text-red-200 text-sm rounded-lg flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {/* Workspace List / Empty State */}
-        <div className="space-y-4">
-          <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-            Your Workspaces
-          </h2>
-
-          {workspaces.length === 0 ? (
-            <div className="bg-slate-900/50 backdrop-blur-xl border border-white/5 rounded-2xl p-8 text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center mx-auto">
-                <LayoutGrid className="w-6 h-6 text-slate-500" />
-              </div>
-              <div>
-                <h3 className="text-slate-200 font-bold">No workspaces found</h3>
-                <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-                  To get started, create a new workspace or join an existing one using an invite code.
-                </p>
-              </div>
+        <section aria-label="Available workspaces" className="mb-10">
+          {isLoading ? (
+            <p
+              role="status"
+              className="flex items-center gap-2 py-7 text-graphite"
+            >
+              <Loader2
+                className="h-5 w-5 motion-safe:animate-spin"
+                aria-hidden="true"
+              />{" "}
+              Loading workspaces…
+            </p>
+          ) : error ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-line p-5 text-negative"
+            >
+              <p>{error}</p>
+              <button
+                type="button"
+                className="experience-text-link"
+                onClick={refetch}
+              >
+                Try again
+              </button>
+            </div>
+          ) : workspaces.length === 0 ? (
+            <div className="rounded-xl border border-line bg-sheet p-6">
+              <h2 className="font-semibold">No workspaces yet</h2>
+              <p className="mt-1 text-graphite">
+                Create a workspace for your team or join using an invite code.
+              </p>
             </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-1">
-              {workspaces.map((w) => (
-                <button
-                  key={w.id}
-                  onClick={() => router.push(`/${w.slug}/dashboard`)}
-                  className="flex items-center justify-between w-full p-4 bg-slate-900/50 backdrop-blur-xl border border-white/5 hover:border-indigo-500/50 rounded-xl transition-all group text-left"
-                >
-                  <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-12 h-12 bg-gradient-to-br from-indigo-500/20 to-blue-500/20 text-indigo-400 border border-indigo-500/20 rounded-xl flex items-center justify-center font-bold text-lg group-hover:scale-105 transition-transform shrink-0">
-                      {w.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-slate-100 font-bold group-hover:text-white transition-colors truncate">
-                        {w.name}
-                      </h3>
-                      <p className="text-xs text-slate-400 mt-0.5 uppercase tracking-wide font-semibold">
-                        Role: {w.role}
-                      </p>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-slate-500 group-hover:text-slate-300 group-hover:translate-x-1 transition-all shrink-0" />
-                </button>
+            <ul className="workspace-list">
+              {workspaces.map((workspace) => (
+                <li key={workspace.id}>
+                  <Link
+                    href={`/${workspace.slug}/dashboard`}
+                    className="workspace-row"
+                  >
+                    <span className="workspace-initial" aria-hidden="true">
+                      {workspace.name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="workspace-name">
+                      <strong>{workspace.name}</strong>
+                      {(workspace.myRole || workspace.memberCount != null) && (
+                        <small>
+                          {workspace.myRole?.toLowerCase()}
+                          {workspace.myRole &&
+                            workspace.memberCount != null &&
+                            " · "}
+                          {workspace.memberCount != null && (
+                            <>
+                              {workspace.memberCount}{" "}
+                              {workspace.memberCount === 1
+                                ? "member"
+                                : "members"}
+                            </>
+                          )}
+                        </small>
+                      )}
+                    </span>
+                    <ArrowRight size={20} aria-hidden="true" />
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-4">
-          <button
-            onClick={() => setCreateModalOpen(true)}
-            className="flex-1 inline-flex items-center justify-center h-12 px-5 bg-white text-slate-900 border border-white/20 rounded-xl font-semibold text-sm transition-all duration-200 shadow-sm hover:bg-slate-50 hover:-translate-y-0.5 hover:shadow-[0_8px_16px_rgba(99,102,241,0.15)] active:translate-y-0 cursor-pointer"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Create Workspace
-          </button>
-          <button
-            onClick={() => setJoinModalOpen(true)}
-            className="flex-1 inline-flex items-center justify-center h-12 px-5 bg-transparent text-slate-300 hover:text-white hover:bg-white/5 border border-white/10 rounded-xl font-semibold text-sm transition-all duration-200 active:scale-95 cursor-pointer"
-          >
-            <Plus className="w-4 h-4 mr-2 rotate-45" />
-            Join Workspace
-          </button>
-        </div>
-      </div>
+        </section>
+        <GamesCard />
+      </main>
 
       {/* Create Workspace Modal */}
       {createModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 w-full max-w-md shadow-2xl space-y-4">
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-sheet border border-line rounded-xl p-6 w-full max-w-md space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-slate-100">Create New Workspace</h3>
-              <p className="text-sm text-slate-400 mt-1">
+              <h3 className="text-lg font-bold text-ink">
+                Create New Workspace
+              </h3>
+              <p className="text-sm text-graphite mt-1">
                 Create a workspace to collaborate with your team.
               </p>
             </div>
 
             {createErrorMsg && (
-              <div className="p-3 bg-red-950/50 border border-red-500/30 text-red-200 text-sm rounded-lg">
+              <div className="p-3 bg-negative-wash border border-line-strong text-negative text-sm rounded-lg">
                 {createErrorMsg}
               </div>
             )}
 
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+              <label className="text-xs font-semibold text-graphite uppercase tracking-wider block">
                 Workspace Name
               </label>
               <input
@@ -154,7 +164,7 @@ export default function WorkspacesPage() {
                 value={newWorkspaceName}
                 onChange={(e) => setNewWorkspaceName(e.target.value)}
                 placeholder="e.g. Acme Corporation"
-                className="w-full h-10 px-3 bg-slate-950 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full h-10 px-3 bg-paper border border-line rounded-lg text-ink text-sm focus:outline-none focus:border-accent transition-colors"
                 autoFocus
               />
             </div>
@@ -168,7 +178,7 @@ export default function WorkspacesPage() {
                   setCreateErrorMsg("");
                 }}
                 disabled={isCreating}
-                className="px-4 py-2 border border-slate-700 hover:bg-slate-800 text-sm font-semibold rounded-lg text-slate-300 transition-all cursor-pointer"
+                className="px-4 py-2 border border-line hover:bg-wash text-sm font-semibold rounded-lg text-graphite transition-all cursor-pointer"
               >
                 Cancel
               </button>
@@ -176,7 +186,9 @@ export default function WorkspacesPage() {
                 type="button"
                 onClick={async () => {
                   if (newWorkspaceName.trim().length < 3) {
-                    setCreateErrorMsg("Workspace name must be at least 3 characters.");
+                    setCreateErrorMsg(
+                      "Workspace name must be at least 3 characters.",
+                    );
                     return;
                   }
                   setIsCreating(true);
@@ -190,13 +202,15 @@ export default function WorkspacesPage() {
                     setNewWorkspaceName("");
                     router.push(`/${res.data.slug}/dashboard`);
                   } catch (err: any) {
-                    setCreateErrorMsg(err.message || "Failed to create workspace.");
+                    setCreateErrorMsg(
+                      err.message || "Failed to create workspace.",
+                    );
                   } finally {
                     setIsCreating(false);
                   }
                 }}
                 disabled={isCreating || newWorkspaceName.trim().length < 3}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-sm font-semibold rounded-lg text-white flex items-center gap-2 transition-all cursor-pointer"
+                className="px-4 py-2 bg-accent hover:bg-accent-ink disabled:opacity-50 text-sm font-semibold rounded-lg text-white flex items-center gap-2 transition-all cursor-pointer"
               >
                 {isCreating ? (
                   <>
@@ -214,32 +228,37 @@ export default function WorkspacesPage() {
 
       {/* Join Workspace Modal */}
       {joinModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 w-full max-w-md shadow-2xl space-y-4">
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-sheet border border-line rounded-xl p-6 w-full max-w-md space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-slate-100">Join Workspace</h3>
-              <p className="text-sm text-slate-400 mt-1">
-                Enter the 8-character invite code of the workspace you want to join.
+              <h3 className="text-lg font-bold text-ink">Join Workspace</h3>
+              <p className="text-sm text-graphite mt-1">
+                Enter the 8-character invite code of the workspace you want to
+                join.
               </p>
             </div>
 
             {joinErrorMsg && (
-              <div className="p-3 bg-red-950/50 border border-red-500/30 text-red-200 text-sm rounded-lg">
+              <div className="p-3 bg-negative-wash border border-line-strong text-negative text-sm rounded-lg">
                 {joinErrorMsg}
               </div>
             )}
 
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+              <label className="text-xs font-semibold text-graphite uppercase tracking-wider block">
                 Invite Code
               </label>
               <input
                 type="text"
                 value={inviteCode}
-                onChange={(e) => setInviteCode(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase())}
+                onChange={(e) =>
+                  setInviteCode(
+                    e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase(),
+                  )
+                }
                 placeholder="e.g. A1B2C3D4"
                 maxLength={8}
-                className="w-full h-10 px-3 bg-slate-950 border border-white/10 rounded-lg text-white font-mono text-sm tracking-widest focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full h-10 px-3 bg-paper border border-line rounded-lg text-white font-mono text-sm tracking-widest focus:outline-none focus:border-accent transition-colors"
                 autoFocus
               />
             </div>
@@ -253,7 +272,7 @@ export default function WorkspacesPage() {
                   setJoinErrorMsg("");
                 }}
                 disabled={isJoining}
-                className="px-4 py-2 border border-slate-700 hover:bg-slate-800 text-sm font-semibold rounded-lg text-slate-300 transition-all cursor-pointer"
+                className="px-4 py-2 border border-line hover:bg-wash text-sm font-semibold rounded-lg text-graphite transition-all cursor-pointer"
               >
                 Cancel
               </button>
@@ -261,7 +280,9 @@ export default function WorkspacesPage() {
                 type="button"
                 onClick={async () => {
                   if (inviteCode.trim().length !== 8) {
-                    setJoinErrorMsg("Invite code must be exactly 8 characters.");
+                    setJoinErrorMsg(
+                      "Invite code must be exactly 8 characters.",
+                    );
                     return;
                   }
                   setIsJoining(true);
@@ -281,7 +302,7 @@ export default function WorkspacesPage() {
                   }
                 }}
                 disabled={isJoining || inviteCode.trim().length !== 8}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-sm font-semibold rounded-lg text-white flex items-center gap-2 transition-all cursor-pointer"
+                className="px-4 py-2 bg-accent hover:bg-accent-ink disabled:opacity-50 text-sm font-semibold rounded-lg text-white flex items-center gap-2 transition-all cursor-pointer"
               >
                 {isJoining ? (
                   <>

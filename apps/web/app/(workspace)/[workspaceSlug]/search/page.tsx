@@ -3,12 +3,12 @@ import { LayoutGrid } from "lucide-react";
 export default function Page() {
   return (
     <div className="p-8 flex items-center justify-center min-h-full">
-      <div className="text-center">
-        <LayoutGrid className="w-16 h-16 text-slate-600 mx-auto mb-4 opacity-50" />
-        <h1 className="text-2xl font-bold text-slate-100 mb-2">
-          Page not found
+      <div className="max-w-md rounded-xl border border-line bg-sheet px-8 py-10 text-center">
+        <LayoutGrid className="w-16 h-16 text-stone mx-auto mb-4 opacity-50" />
+        <h1 className="text-2xl font-bold text-ink mb-2">
+          Search
         </h1>
-        <p className="text-slate-400">This page hasn't been set up yet.</p>
+        <p className="text-graphite">Search is not available in this workspace yet.</p>
       </div>
     </div>
   );

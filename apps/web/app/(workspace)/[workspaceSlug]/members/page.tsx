@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkspaceTitle } from "../../../../components/layout/WorkspaceTitle";
 import { use, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, Trash2 } from "lucide-react";
@@ -10,7 +11,6 @@ import {
 } from "../../../../hooks/use-members";
 import { usePresence } from "../../../../hooks/use-presence";
 import { UserAvatar } from "../../../../components/ui/UserAvatar";
-
 
 export default function MembersPage({
   params,
@@ -26,18 +26,14 @@ export default function MembersPage({
   const [pendingAction, setPendingAction] = useState<string | null>(null);
 
   // Extract all member user IDs to track real-time presence
-  const memberUserIds = useMemo(
-    () => members.map((m) => m.userId),
-    [members],
-  );
+  const memberUserIds = useMemo(() => members.map((m) => m.userId), [members]);
   const { isOnline } = usePresence(memberUserIds);
 
-
   const getRoleColor = (role: string) => {
-    if (role === "OWNER") return "text-purple-400";
-    if (role === "ADMIN") return "text-blue-400";
-    if (role === "MEMBER") return "text-slate-400";
-    return "text-slate-400";
+    if (role === "OWNER") return "text-accent-ink";
+    if (role === "ADMIN") return "text-accent-ink";
+    if (role === "MEMBER") return "text-graphite";
+    return "text-graphite";
   };
 
   const formatJoinedDate = (dateString: string) => {
@@ -98,28 +94,29 @@ export default function MembersPage({
 
   if (isLoading) {
     return (
-      <div className="p-8 max-w-7xl text-slate-400">Loading members...</div>
+      <div className="p-4 sm:p-8 max-w-7xl text-graphite">
+        Loading members...
+      </div>
     );
   }
 
   const isOnlyMember = members.length === 1;
 
   return (
-    <div className="p-8 max-w-7xl">
+    <div className="p-4 sm:p-8 max-w-7xl">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-100 mb-2">Members</h1>
-          <p className="text-slate-400">
+          <WorkspaceTitle view="members" title="Members">
             {members.length} total members in your workspace
-          </p>
+          </WorkspaceTitle>
         </div>
         {membership && membership.role !== "OWNER" && (
           <button
             type="button"
             onClick={handleLeaveWorkspace}
             disabled={pendingAction === "leave"}
-            className="inline-flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-negative-wash px-4 py-2 text-sm font-medium text-negative transition hover:bg-negative-wash disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogOut className="h-4 w-4" />
             {pendingAction === "leave" ? "Leaving..." : "Leave workspace"}
@@ -129,7 +126,7 @@ export default function MembersPage({
 
       {/* Empty State / Only Member */}
       {isOnlyMember && (
-        <div className="mb-6 bg-blue-900/20 border border-blue-500/20 p-4 rounded-lg text-blue-200">
+        <div className="mb-6 bg-accent-wash border border-line-strong p-4 rounded-lg text-accent-ink">
           <p>Only you are in this workspace.</p>
           <p className="text-sm opacity-80 mt-1">
             Invite teammates using your workspace invite code.
@@ -138,20 +135,20 @@ export default function MembersPage({
       )}
 
       {/* Members List */}
-      <div className="bg-slate-800 rounded-lg border border-slate-700 overflow-hidden">
+      <div className="bg-sheet rounded-xl border border-line overflow-hidden">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-slate-700 bg-slate-900/50">
-              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            <tr className="border-b border-line bg-sheet">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-graphite uppercase tracking-wider">
                 Member
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-graphite uppercase tracking-wider">
                 Role
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-graphite uppercase tracking-wider">
                 Joined
               </th>
-              <th className="px-6 py-3 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">
+              <th className="px-6 py-3 text-right text-xs font-semibold text-graphite uppercase tracking-wider">
                 Actions
               </th>
             </tr>
@@ -160,7 +157,7 @@ export default function MembersPage({
             {members.map((member) => (
               <tr
                 key={member.id}
-                className="border-b border-slate-700 hover:bg-slate-700/30 transition-all duration-200 last:border-0"
+                className="border-b border-line hover:bg-wash transition-all duration-200 last:border-0"
               >
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
@@ -171,20 +168,19 @@ export default function MembersPage({
                       size="md"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-slate-100 flex items-center gap-2">
+                      <p className="text-sm font-medium text-ink flex items-center gap-2">
                         {member.name}
                         {membership?.userId === member.userId && (
-                          <span className="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300">
+                          <span className="text-xs bg-wash px-2 py-0.5 rounded text-graphite">
                             You
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-slate-500">{member.email}</p>
+                      <p className="text-xs text-stone">{member.email}</p>
                     </div>
                   </div>
                 </td>
                 <td className="px-6 py-4">
-
                   <span
                     className={`text-sm font-medium ${getRoleColor(member.role)}`}
                   >
@@ -192,7 +188,7 @@ export default function MembersPage({
                   </span>
                 </td>
                 <td className="px-6 py-4">
-                  <span className="text-sm text-slate-400">
+                  <span className="text-sm text-graphite">
                     {formatJoinedDate(member.joinedAt)}
                   </span>
                 </td>
@@ -205,7 +201,7 @@ export default function MembersPage({
                       disabled={
                         pendingAction === member.id || pendingAction === "leave"
                       }
-                      className="inline-flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-negative-wash px-3 py-2 text-sm font-medium text-negative transition hover:bg-negative-wash disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <Trash2 className="h-4 w-4" />
                       {pendingAction === member.id ? "Removing..." : "Remove"}
@@ -218,13 +214,13 @@ export default function MembersPage({
                       disabled={
                         pendingAction === "leave" || pendingAction === member.id
                       }
-                      className="inline-flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-700/80 px-3 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-wash px-3 py-2 text-sm font-medium text-ink transition hover:bg-wash disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <LogOut className="h-4 w-4" />
                       {pendingAction === "leave" ? "Leaving..." : "Leave"}
                     </button>
                   ) : (
-                    <span className="text-sm text-slate-500">—</span>
+                    <span className="text-sm text-stone">—</span>
                   )}
                 </td>
               </tr>

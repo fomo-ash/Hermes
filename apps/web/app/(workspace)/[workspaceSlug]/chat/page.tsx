@@ -1,8 +1,8 @@
 "use client";
 
 import { use, useEffect, useRef, useState } from "react";
-import { Send, MessageCircle, Users } from "lucide-react";
-import Link from "next/link";
+import { Send, MessageCircle } from "lucide-react";
+import { ChatNavigation } from "../../../../components/chat/ChatNavigation";
 import { api } from "../../../../lib/auth";
 import { useAuth } from "../../../../hooks/use-auth";
 import { useWorkspaceMembers, WorkspaceMember } from "../../../../hooks/use-members";
@@ -200,22 +200,15 @@ export default function ChatPage({
   }, [socket, activeConversation, workspaceSlug]);
 
   return (
-    <div className="flex h-full bg-slate-950 text-slate-100">
-      {/* Sidebar: Direct Messages / Members List */}
-      <div className="w-72 border-r border-slate-800 bg-slate-900/60 flex flex-col">
-        <div className="p-4 border-b border-slate-800 flex items-center gap-2">
-          <Users className="w-5 h-5 text-blue-400" />
-          <h2 className="font-semibold text-sm tracking-wide text-slate-200">
-            Direct Messages
-          </h2>
-        </div>
-        <Link href={`/${workspaceSlug}/chat/groups`} className="block px-4 py-3 text-sm text-blue-300 hover:bg-slate-800">Group chats</Link>
-
-        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+    <section aria-label="Chat" className="flex h-full min-h-0 flex-col">
+      <ChatNavigation workspaceSlug={workspaceSlug} />
+      <div className="flex min-h-0 flex-1 flex-col text-ink lg:flex-row">
+      <aside aria-label="Teammates" className="flex w-full shrink-0 flex-col border-b border-line bg-sheet max-lg:max-h-[35dvh] lg:w-64 lg:border-b-0 lg:border-r">
+        <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1">
           {membersLoading ? (
-            <p className="text-xs text-slate-500 p-3">Loading members...</p>
+            <p className="text-xs text-graphite p-3">Loading members...</p>
           ) : otherMembers.length === 0 ? (
-            <p className="text-xs text-slate-500 p-3">No other members in workspace</p>
+            <p className="text-xs text-graphite p-3">No other members in workspace</p>
           ) : (
             otherMembers.map((member) => {
               const isSelected = activeRecipient?.userId === member.userId;
@@ -228,8 +221,8 @@ export default function ChatPage({
                   onClick={() => handleSelectMember(member)}
                   className={`w-full flex items-center gap-3 p-2.5 rounded-lg text-left transition-all duration-150 ${
                     isSelected
-                      ? "bg-blue-600/20 text-blue-300 border border-blue-500/30"
-                      : "hover:bg-slate-800/60 text-slate-300 hover:text-slate-100"
+                      ? "bg-accent-wash text-accent-ink border border-line-strong"
+                      : "hover:bg-wash text-ink hover:text-ink"
                   }`}
                 >
                   <UserAvatar
@@ -241,24 +234,24 @@ export default function ChatPage({
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{member.name}</p>
-                    <p className="text-[11px] text-slate-400 truncate">
+                    <p className="text-[11px] text-graphite truncate">
                       {online ? "Online" : "Offline"}
                     </p>
                   </div>
-                  {unread > 0 && <span className="rounded-full bg-blue-600 px-2 text-xs text-white">{unread}</span>}
+                  {unread > 0 && <span className="rounded-full bg-accent px-2 text-xs text-white">{unread}</span>}
                 </button>
               );
             })
           )}
         </div>
-      </div>
+      </aside>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col h-full bg-slate-950">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col">
         {activeRecipient ? (
           <>
             {/* Header */}
-            <div className="h-16 border-b border-slate-800 px-6 flex items-center justify-between bg-slate-900/40">
+            <div className="h-16 border-b border-line px-6 flex items-center justify-between bg-white">
               <div className="flex items-center gap-3">
                 <UserAvatar
                   name={activeRecipient.name}
@@ -268,10 +261,10 @@ export default function ChatPage({
                   size="sm"
                 />
                 <div>
-                  <h1 className="text-sm font-semibold text-slate-100">
+                  <h1 className="text-sm font-semibold text-ink">
                     {activeRecipient.name}
                   </h1>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-graphite">
                     {isOnline(activeRecipient.userId) ? "Active now" : "Offline"}
                   </p>
                 </div>
@@ -279,20 +272,20 @@ export default function ChatPage({
             </div>
 
             {/* Messages Feed */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
               {isLoadingMessages ? (
                 <div className="flex items-center justify-center h-full">
-                  <p className="text-sm text-slate-500">Loading conversation...</p>
+                  <p className="text-sm text-graphite">Loading conversation...</p>
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center">
-                  <div className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center mb-3">
-                    <MessageCircle className="w-6 h-6 text-slate-500" />
+                  <div className="w-12 h-12 rounded-full bg-wash flex items-center justify-center mb-3">
+                    <MessageCircle className="w-6 h-6 text-graphite" />
                   </div>
-                  <h3 className="text-sm font-medium text-slate-200">
+                  <h3 className="text-sm font-medium text-ink">
                     This is the start of your direct message with {activeRecipient.name}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-graphite mt-1">
                     Send a message below to start chatting.
                   </p>
                 </div>
@@ -319,16 +312,16 @@ export default function ChatPage({
                         />
                       )}
                       <div
-                        className={`max-w-[70%] rounded-2xl px-4 py-2.5 text-sm ${
+                        className={`max-w-[70%] rounded-xl px-4 py-2.5 text-sm ${
                           isMe
-                            ? "bg-blue-600 text-white rounded-br-xs"
-                            : "bg-slate-800 text-slate-100 rounded-bl-xs border border-slate-700/50"
+                            ? "bg-accent text-white rounded-br-xs"
+                            : "bg-wash text-ink rounded-bl-xs border border-line"
                         }`}
                       >
                         <p className="whitespace-pre-wrap break-words">{msg.content}</p>
                         <p
                           className={`text-[10px] mt-1 text-right ${
-                            isMe ? "text-blue-200" : "text-slate-400"
+                            isMe ? "text-accent-ink" : "text-graphite"
                           }`}
                         >
                           {time}
@@ -342,19 +335,20 @@ export default function ChatPage({
             </div>
 
             {/* Input Composer */}
-            <div className="p-4 border-t border-slate-800 bg-slate-900/40">
+            <div className="p-4 border-t border-line bg-white">
               <form onSubmit={handleSendMessage} className="flex gap-2">
                 <input
                   type="text"
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder={`Message ${activeRecipient.name}...`}
-                  className="flex-1 bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-500 px-4 py-2.5 rounded-xl outline-none focus:border-blue-500 transition-colors text-sm"
+                  className="flex-1 min-w-0 bg-wash border border-line text-ink placeholder-stone px-4 py-2.5 rounded-xl outline-none focus:border-accent transition-colors text-sm"
                 />
                 <button
                   type="submit"
+                  aria-label="Send message"
                   disabled={!inputText.trim() || isSending}
-                  className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:hover:bg-blue-600 text-white rounded-xl transition-all flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
+                  className="px-4 py-2.5 bg-accent hover:bg-accent-ink disabled:opacity-50 disabled:hover:bg-accent text-white rounded-xl transition-all flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
                 >
                   <Send className="w-4 h-4" />
                 </button>
@@ -363,18 +357,17 @@ export default function ChatPage({
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
-            <div className="w-16 h-16 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mb-4">
-              <MessageCircle className="w-8 h-8 text-blue-400" />
+            <div className="w-16 h-16 rounded-full bg-white border border-line flex items-center justify-center mb-4">
+              <MessageCircle className="w-8 h-8 text-accent-ink" />
             </div>
-            <h2 className="text-lg font-semibold text-slate-100 mb-1">
-              Your Direct Messages
+            <h2 className="text-lg font-semibold text-ink mb-1">
+              Select a conversation
             </h2>
-            <p className="text-sm text-slate-400 max-w-sm">
-              Select a team member from the left to start a direct message conversation.
-            </p>
+
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </section>
   );
 }
