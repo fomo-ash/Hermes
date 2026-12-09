@@ -5,7 +5,7 @@ import "./experience.css";
 export const metadata: Metadata = {
   title: "Hermes",
   description:
-    "A shared workspace for conversation, projects, and quick games.",
+    "A shared workspace for team chat, shared knowledge, and quick games.",
 };
 
 export default function RootLayout({

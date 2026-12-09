@@ -18,8 +18,8 @@ export default function Home() {
               <em>In motion.</em>
             </h1>
             <p>
-              Move from a conversation to a project or a team document with a
-              turn of the Hermes wheel.
+              Move from a conversation to a team document with a turn of the
+              Hermes wheel.
             </p>
             <div className="experience-actions">
               <Link href="/workspaces" className="experience-button">

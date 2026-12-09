@@ -196,7 +196,7 @@
   top: 24%;
   left: 14%;
 }
-.orbit-node-work {
+.orbit-node-knowledge {
   top: 16%;
   right: 15%;
 }
@@ -454,9 +454,6 @@
   border-radius: 12px;
   background: var(--sheet);
 }
-.tour-preview[data-view="Projects"] {
-  --preview-tone: #eadfc8;
-}
 .tour-preview[data-view="Knowledge"] {
   --preview-tone: #e8eadc;
 }
@@ -492,11 +489,6 @@
 .tour-preview li p {
   color: var(--graphite);
   font-size: 0.85rem;
-}
-.tour-preview progress {
-  width: min(100%, 230px);
-  height: 6px;
-  accent-color: var(--accent);
 }
 .tour-item-icon {
   display: grid;

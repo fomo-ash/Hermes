@@ -40,8 +40,8 @@ export default function WorkspacesPage() {
           <div>
             <h1>Your workspaces</h1>
             <p>
-              Open a team space to pick up the conversation and get back to your
-              projects.
+              Open a team space to pick up the conversation and find your team
+              documents.
             </p>
             <div className="experience-actions">
               <button
