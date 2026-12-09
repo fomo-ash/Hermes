@@ -2,7 +2,6 @@ import {
   LayoutGrid,
   Gamepad2,
   MessageCircle,
-  FileText,
   Users,
   Lightbulb,
   Bell,
@@ -27,11 +26,6 @@ export const WORKSPACE_FEATURES = [
     label: "Chat",
     href: "chat",
     icon: MessageCircle,
-  },
-  {
-    label: "Projects",
-    href: "projects",
-    icon: FileText,
   },
   {
     label: "Members",

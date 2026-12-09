@@ -366,7 +366,6 @@
   background-color: #f8f5ef;
 }
 
-.content[data-view="projects"],
 .content[data-view="games"] {
   --view-tone: #f0dfc7;
   --view-line: #dcc4a2;

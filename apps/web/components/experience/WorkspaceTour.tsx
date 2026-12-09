@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, FolderKanban, Library, MessageCircle } from "lucide-react";
+import { FileText, Library, MessageCircle } from "lucide-react";
 
 const views = [
   {
@@ -17,18 +17,6 @@ const views = [
       },
       { title: "Morgan", body: "I'll bring the notes from yesterday." },
       { title: "Sasha", body: "I can share the latest screens in the group." },
-    ],
-  },
-  {
-    title: "Projects",
-    heading: "See where the work stands.",
-    detail:
-      "Scan progress and project stages without digging through a conversation.",
-    icon: FolderKanban,
-    entries: [
-      { title: "Website redesign", body: "In motion", progress: 65 },
-      { title: "Research sprint", body: "Scoping", progress: 20 },
-      { title: "Permissions update", body: "On hold", progress: 45 },
     ],
   },
   {
@@ -95,13 +83,6 @@ export function WorkspaceTour() {
                 <div>
                   <strong>{entry.title}</strong>
                   <p>{entry.body}</p>
-                  {"progress" in entry && (
-                    <progress
-                      max={100}
-                      value={entry.progress}
-                      aria-label={entry.title + " progress"}
-                    />
-                  )}
                 </div>
               </li>
             ))}

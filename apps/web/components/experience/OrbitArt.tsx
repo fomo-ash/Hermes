@@ -1,4 +1,4 @@
-import { Aperture, FolderKanban, Gamepad2, MessageCircle } from "lucide-react";
+import { Aperture, Gamepad2, Library, MessageCircle } from "lucide-react";
 
 export function OrbitArt({ games = false }: { games?: boolean }) {
   const Center = games ? Gamepad2 : Aperture;
@@ -14,8 +14,8 @@ export function OrbitArt({ games = false }: { games?: boolean }) {
       <span className="orbit-node orbit-node-chat">
         <MessageCircle strokeWidth={1.65} />
       </span>
-      <span className="orbit-node orbit-node-work">
-        <FolderKanban strokeWidth={1.65} />
+      <span className="orbit-node orbit-node-knowledge">
+        <Library strokeWidth={1.65} />
       </span>
       <span className="orbit-node orbit-node-games">
         <Gamepad2 strokeWidth={1.65} />

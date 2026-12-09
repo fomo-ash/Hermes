@@ -16,7 +16,7 @@ export function GamesCard() {
         />
         <h2 id="games-card-title">Games</h2>
         <p>
-          Room for quick breaks between projects. No games are available yet.
+          Room for quick breaks during the workday. No games are available yet.
         </p>
       </div>
       <Link href="/games" className="experience-text-link">
