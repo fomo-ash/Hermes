@@ -1,3 +1,5 @@
+// Defines API data models, including UploadIntent so chat files can be tracked before they become message attachments.
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -26,6 +28,7 @@ model User {
   // Chat Relations
   conversationMemberships ConversationMember[]
   messages                Message[]
+  uploadIntents           UploadIntent[]
 
   @@unique([provider, providerId])
   @@index([email])
@@ -115,6 +118,7 @@ model Conversation {
   workspace      Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   members        ConversationMember[]
   messages       Message[]
+  uploadIntents   UploadIntent[]
 
   @@index([workspaceId])
   @@index([workspaceId, type])
@@ -165,6 +169,7 @@ model Message {
   conversation    Conversation       @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender          User               @relation(fields: [senderId], references: [id], onDelete: Cascade)
   attachments     MessageAttachment[]
+  uploadIntents   UploadIntent[]
 
   // Integrity Constraints
   @@unique([conversationId, sequence])
@@ -178,8 +183,11 @@ model MessageAttachment {
   id         String   @id @default(uuid())
   messageId  String
   storageKey String   // S3 / MinIO Object Key
+  storageProvider String @default("S3")
+  bucket     String?
+  region     String?
   fileName   String
-  fileUrl    String   // Presigned or CDN URL
+  fileUrl    String?  // Legacy attachments only
   mimeType   String
   sizeBytes  Int
   metadata   Json?    // Image dimensions { width, height }, etc.
@@ -187,5 +195,44 @@ model MessageAttachment {
 
   message    Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
 
+  @@index([messageId])
+}
+
+
+enum UploadStatus {
+  PENDING
+  READY
+  ATTACHED
+  REJECTED
+  EXPIRED
+}
+
+model UploadIntent {
+  id                String       @id @default(uuid())
+  conversationId    String
+  ownerId           String
+  storageProvider   String       @default("S3")
+  bucket            String
+  region            String
+  temporaryKey      String       @unique
+  finalKey          String       @unique
+  fileName          String
+  declaredMimeType  String
+  verifiedMimeType  String?
+  declaredSizeBytes Int
+  actualSizeBytes   Int?
+  status            UploadStatus @default(PENDING)
+  expiresAt         DateTime
+  messageId         String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  owner        User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  message      Message?    @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, status])
+  @@index([ownerId, status])
+  @@index([status, expiresAt])
   @@index([messageId])
 }

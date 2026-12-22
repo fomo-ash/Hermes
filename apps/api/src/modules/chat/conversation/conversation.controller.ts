@@ -63,7 +63,7 @@ export const sendMessage = async (req: AuthRequest, res: Response) => {
   const currentUserId = req.user!.id;
   const workspaceSlug = req.params.workspaceSlug as string;
   const conversationId = req.params.conversationId as string;
-  const { content, clientMessageId } = req.body;
+  const { content, clientMessageId, uploadIds = [] } = req.body;
 
   const { message, isReplay } = await service.sendMessage({
     workspaceSlug,
@@ -71,6 +71,7 @@ export const sendMessage = async (req: AuthRequest, res: Response) => {
     senderId: currentUserId,
     content,
     clientMessageId,
+    uploadIds,
   });
 
   if (!isReplay) {

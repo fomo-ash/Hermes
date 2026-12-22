@@ -8,7 +8,7 @@ passport.use(
     {
       clientID: env.GOOGLE_CLIENT_ID,
       clientSecret: env.GOOGLE_CLIENT_SECRET,
-      callbackURL: "http://localhost:8000/api/v1/auth/google/callback",
+      callbackURL: `${env.API_PUBLIC_URL}/api/v1/auth/google/callback`,
     },
     async  (accessToken , refreshToken, profile, done )=>{
         try {
