@@ -8,6 +8,10 @@ import { useAuth } from "../../../../../hooks/use-auth";
 import { useWorkspaceMembers } from "../../../../../hooks/use-members";
 import { useSocket } from "../../../../../providers/SocketProvider";
 import { UserAvatar } from "../../../../../components/ui/UserAvatar";
+import { AttachmentPicker } from "../../../../../components/chat/AttachmentPicker";
+import { AttachmentCard } from "../../../../../components/chat/AttachmentCard";
+import { ChatAttachment, isUploadNotReady } from "../../../../../components/chat/chat-media";
+import { useChatUploads } from "../../../../../components/chat/useChatUploads";
 
 type GroupRole = "OWNER" | "ADMIN" | "MEMBER";
 interface GroupMember {
@@ -32,6 +36,7 @@ interface Message {
   content: string;
   clientMessageId: string;
   createdAt: string;
+  attachments?: ChatAttachment[];
   sender: { id: string; name: string; imageUrl: string | null };
 }
 
@@ -46,6 +51,7 @@ export default function GroupsPage({ params }: { params: Promise<{ workspaceSlug
   const { members: workspaceMembers } = useWorkspaceMembers(workspaceSlug);
   const [groups, setGroups] = useState<Group[]>([]);
   const [active, setActive] = useState<Group | null>(null);
+  const uploads = useChatUploads(workspaceSlug, active?.id ?? null);
   const activeId = useRef<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [nextCursor, setNextCursor] = useState<number | null>(null);
@@ -61,7 +67,7 @@ export default function GroupsPage({ params }: { params: Promise<{ workspaceSlug
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
-  const failedSend = useRef<{ groupId: string; content: string; id: string } | null>(null);
+  const failedSend = useRef<{ groupId: string; signature: string; id: string } | null>(null);
   const [typingIds, setTypingIds] = useState<string[]>([]);
   const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingExpiryTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
@@ -235,22 +241,32 @@ export default function GroupsPage({ params }: { params: Promise<{ workspaceSlug
 
   const send = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!active || !input.trim() || busy) return;
     const content = input.trim();
-    const clientMessageId = failedSend.current?.groupId === active.id && failedSend.current.content === content
+    const uploadIds = uploads.readyUploadIds;
+    if (!active || (!content && uploadIds.length === 0) || !uploads.allReady || busy) return;
+    const signature = content + "|" + uploadIds.join(",");
+    const clientMessageId = failedSend.current?.groupId === active.id && failedSend.current.signature === signature
       ? failedSend.current.id : crypto.randomUUID();
     if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
     typingStopTimer.current = null;
     socket?.emit("chat:typing", { conversationId: active.id, isTyping: false });
     setBusy(true); setInput(""); setError("");
     try {
-      const result = await api.post(`${base}/conversations/${active.id}/messages`, { content, clientMessageId });
+      const result = await api.post(`${base}/conversations/${active.id}/messages`, { content, clientMessageId, uploadIds });
       const message: Message = result.data;
       failedSend.current = null;
+      if (activeId.current === active.id) uploads.clear();
       if (activeId.current === active.id) setMessages((previous) => previous.some((item) => item.id === message.id) ? previous : [...previous, message].sort((a, b) => a.sequence - b.sequence));
       await markRead(active.id, message.sequence);
       void refreshGroups();
-    } catch (cause: unknown) { failedSend.current = { groupId: active.id, content, id: clientMessageId }; setInput(content); setError(errorMessage(cause, "Could not send message")); }
+    } catch (cause: unknown) {
+      failedSend.current = { groupId: active.id, signature, id: clientMessageId };
+      setInput(content);
+      if (isUploadNotReady(cause)) uploads.markReadyAsExpired();
+      setError(isUploadNotReady(cause)
+        ? "Upload expired. Retry the file and send again."
+        : errorMessage(cause, "Could not send message"));
+    }
     finally { setBusy(false); }
   };
 
@@ -311,11 +327,15 @@ export default function GroupsPage({ params }: { params: Promise<{ workspaceSlug
           {hasMore && <button disabled={loading} onClick={() => void loadOlder()} className="block mx-auto text-sm text-accent-ink disabled:opacity-50">Load older messages</button>}
           {loading && messages.length === 0 ? <p className="text-sm text-graphite">Loading messages...</p> : messages.length === 0 ? <p className="text-sm text-graphite text-center mt-10">Start the conversation.</p> : messages.map((message) => <div key={message.id} className={`flex gap-2 ${message.senderId === user?.id ? "justify-end" : "justify-start"}`}>
             {message.senderId !== user?.id && <UserAvatar name={message.sender.name} image={message.sender.imageUrl} size="xs" />}
-            <div className={`max-w-[70%] rounded-xl p-3 text-sm ${message.senderId === user?.id ? "bg-accent text-white" : "bg-wash"}`}><div className="text-xs opacity-70 mb-1">{message.sender.name}</div><p className="whitespace-pre-wrap break-words">{message.content}</p><time className="block text-right text-[10px] opacity-60 mt-1">{new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
+            <div className={`max-w-[70%] rounded-xl p-3 text-sm ${message.senderId === user?.id ? "bg-accent text-white" : "bg-wash"}`}><div className="text-xs opacity-70 mb-1">{message.sender.name}</div>{message.content && <p className="whitespace-pre-wrap break-words">{message.content}</p>}{message.attachments?.map((attachment) => <AttachmentCard key={attachment.id} attachment={attachment} workspaceSlug={workspaceSlug} isMine={message.senderId === user?.id} />)}<time className="block text-right text-[10px] opacity-60 mt-1">{new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time></div>
           </div>)}<div ref={bottomRef} />
         </div>
         {typingIds.length > 0 && <p className="px-6 py-1 text-xs text-graphite">{typingIds.map((id) => active.members.find((member) => member.userId === id)?.user.name ?? "Someone").join(", ")} {typingIds.length === 1 ? "is" : "are"} typing...</p>}
-        <form onSubmit={send} className="p-4 border-t border-line flex gap-2"><input aria-label="Message" value={input} onChange={(event) => updateInput(event.target.value)} placeholder={`Message ${active.title}...`} className="flex-1 min-w-0 rounded-xl bg-wash p-3 text-sm" /><button aria-label="Send" disabled={busy || !input.trim()} className="rounded-xl bg-accent p-3 text-white disabled:opacity-50"><Send className="w-4 h-4" /></button></form>
+        <div className="p-4 border-t border-line">
+          <AttachmentPicker items={uploads.items} error={uploads.error} disabled={busy}
+            onFiles={uploads.addFiles} onRetry={uploads.retry} onRemove={uploads.remove} />
+        <form onSubmit={send} className="flex gap-2"><input aria-label="Message" value={input} onChange={(event) => updateInput(event.target.value)} placeholder={`Message ${active.title}...`} className="flex-1 min-w-0 rounded-xl bg-wash p-3 text-sm" /><button aria-label="Send" disabled={busy || !uploads.allReady || (!input.trim() && uploads.readyUploadIds.length === 0)} className="rounded-xl bg-accent p-3 text-white disabled:opacity-50"><Send className="w-4 h-4" /></button></form>
+        </div>
       </> : <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-graphite"><MessageCircle className="w-10 h-10 mb-3" /><p>Select a group or create one.</p>{error && <p role="alert" className="text-negative text-sm mt-2">{error}</p>}</div>}
     </section>
     </div>
