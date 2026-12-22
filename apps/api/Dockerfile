@@ -8,6 +8,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json ./apps/api/package.json
 COPY apps/api/tsconfig.json ./apps/api/tsconfig.json
 COPY apps/api/prisma ./apps/api/prisma
+COPY apps/api ./apps/api
 COPY packages ./packages
 
 RUN turbo prune api --docker

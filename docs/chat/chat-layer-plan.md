@@ -72,7 +72,7 @@ To ensure fast iteration, stability, and immediate user feedback, execution is d
                                             ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ MILESTONE 2: MEDIA & FILE ATTACHMENT INFRASTRUCTURE                                    │
-│ - Direct-to-Object-Storage Upload (S3/Cloudflare R2/MinIO Presigned URLs)              │
+│ - Direct-to-Object-Storage Upload (S3 Presigned URLs)              │
 │ - Pre-upload Validation & Finalization Pipeline                                        │
 │ - Attachment Metadata & Message Linking                                                │
 │ - Secure Download & Conversation Authorization Gates                                   │
@@ -475,7 +475,7 @@ apps/api/src/
 │   │   │
 │   │   ├── media/                           # [MILESTONE 2]
 │   │   │   ├── media.routes.ts
-│   │   │   ├── media.service.ts              # S3/R2 presigned upload provider
+│   │   │   ├── media.service.ts              # S3 presigned upload provider
 │   │   │   └── media.schema.ts
 │   │   │
 │   │   └── notification/                    # [MILESTONE 3]
@@ -536,14 +536,16 @@ apps/api/src/
 
 ### Milestone 2: Media & File Upload Infrastructure
 
-- [ ] **Step 2.1: S3 / Cloudflare R2 Provider Setup**
-  - Configure S3 client in `apps/api/src/infrastructure/storage`.
-  - Implement `POST /api/v1/chat/media/initiate-upload` returning a presigned PUT URL.
+Implementation design: [Chat file uploads with Amazon S3](./file-upload-s3.md). Start with a private S3 bucket, direct browser upload, and the existing API; no queue or CDN is needed for this milestone.
+
+- [ ] **Step 2.1: Amazon S3 Provider Setup**
+  - Configure the S3 client and scoped IAM access in `apps/api/src/infrastructure/storage`.
+  - Implement the workspace-scoped media initiate endpoint returning a presigned PUT URL.
   - Enforce file size limits (e.g. 20MB for images, 50MB for files) and MIME type allowlists.
 
 - [ ] **Step 2.2: Attachment Association & Message Linking**
-  - Implement `POST /api/v1/chat/media/finalize-upload`.
-  - Link `MessageAttachment` to `Message`.
+  - Implement the workspace-scoped media finalize endpoint.
+  - Create an `UploadIntent` before upload, then atomically link a ready object to `MessageAttachment` when sending a message.
   - Implement conversation access checks before returning secure download URLs.
 
 - [ ] **Step 2.3: Frontend Media Cards & Previews**

@@ -1,4 +1,5 @@
 import { ConversationType } from "@prisma/client";
+import prisma from "../../../lib/prisma";
 import { AppError } from "../../../common/errors/app-error";
 import { ConversationRepository } from "./conversation.repository";
 import { getCanonicalDmKey } from "./conversation.utils";
@@ -190,8 +191,17 @@ export class ConversationService {
     senderId: string;
     content: string;
     clientMessageId: string;
+    uploadIds: string[];
   }) {
     return withSpan("conversation.sendMessage", async () => {
+      const matchesUploads = async (messageId: string) => {
+        const claimed = await prisma.uploadIntent.findMany({
+          where: { messageId },
+          select: { id: true },
+        });
+        return claimed.length === params.uploadIds.length &&
+          claimed.every((intent) => params.uploadIds.includes(intent.id));
+      };
       const { workspace } = await getWorkspaceWithMembership(
         params.workspaceSlug,
         params.senderId,
@@ -221,7 +231,8 @@ export class ConversationService {
       if (existing) {
         if (
           existing.conversationId === params.conversationId &&
-          existing.content === params.content
+          existing.content === params.content &&
+          await matchesUploads(existing.id)
         ) {
           return { message: existing, isReplay: true };
         }
@@ -234,6 +245,7 @@ export class ConversationService {
           senderId: params.senderId,
           clientMessageId: params.clientMessageId,
           content: params.content,
+          uploadIds: params.uploadIds,
         });
 
         return { message, isReplay: false };
@@ -246,7 +258,8 @@ export class ConversationService {
           if (
             replay &&
             replay.conversationId === params.conversationId &&
-            replay.content === params.content
+            replay.content === params.content &&
+            await matchesUploads(replay.id)
           ) {
             return { message: replay, isReplay: true };
           }

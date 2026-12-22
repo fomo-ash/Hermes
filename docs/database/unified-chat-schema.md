@@ -2,6 +2,8 @@
 
 This document describes the **Unified Chat Data Model** implemented in `apps/api/prisma/schema.prisma`, explaining the schema design, mathematical deduplication keys, monotonic sequencing, and idempotency guarantees.
 
+> **Attachment update:** The [S3 upload design](../chat/file-upload-s3.md) uses `UploadIntent` for files before a message exists and stores attachment keys instead of permanent URLs. Download URLs are issued on demand.
+
 ---
 
 ## 1. Complete Entity-Relationship (ER) Diagram

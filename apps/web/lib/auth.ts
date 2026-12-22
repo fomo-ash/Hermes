@@ -1,4 +1,4 @@
-const BASE_URL = process.env.API_URL || "http://localhost:8000";
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || "http://localhost:8000";
 
 interface RequestOptions extends RequestInit {
   params?: Record<string, string>;

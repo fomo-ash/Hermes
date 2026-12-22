@@ -18,14 +18,12 @@ import workspaceRouter from "./modules/workspace/workspace.route";
 import presenceRouter from "./modules/presence/presence.routes";
 
 import { errorMiddleware } from "./middleware/error.middleware";
-import { loggerMiddleware } from "./middleware/logger.middleware";
 import { rateLimit } from "./middleware/ratelimiter.middleware";
 import { env } from "./config/env";
 
 const app = express();
 
 app.use(helmet());
-app.use(loggerMiddleware);
 app.use(morgan("dev"));
 
 // Cross-Origin Resource Sharing
