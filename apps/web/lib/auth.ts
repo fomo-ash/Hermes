@@ -1,4 +1,5 @@
-const BASE_URL = process.env.API_URL || "http://localhost:8000";
+const BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000")
+  .replace(/\/+$/, "");
 
 interface RequestOptions extends RequestInit {
   params?: Record<string, string>;
@@ -42,7 +43,7 @@ export const api = {
       const errorData = await response.json().catch(() => ({}));
       throw {
         status: response.status,
-        message: errorData.error || "A network error occurred",
+        message: errorData.error || `${config.method ?? "GET"} ${url} returned HTTP ${response.status}`,
       };
     }
 
