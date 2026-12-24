@@ -1,3 +1,5 @@
+// Mounts authenticated workspace APIs, including chat media upload routes.
+
 import { Router } from "express";
 
 import { asyncHandler } from "../../common/utils/async-handler";
@@ -13,6 +15,7 @@ import {
 import membersRouter from "../members/members.route";
 import conversationRouter from "../chat/conversation/conversation.routes";
 import groupRouter from "../chat/group/group.routes";
+import mediaRouter from "../chat/media/media.routes";
 
 const router = Router();
 
@@ -63,6 +66,7 @@ router.use(
   conversationRouter,
 );
 router.use("/:workspaceSlug/chat/groups", groupRouter);
+router.use("/:workspaceSlug/chat/media", mediaRouter);
 
 // ── Update workspace name / iconUrl (OWNER / ADMIN only) ─────────────────────
 // PATCH /api/v1/workspaces/:slug

@@ -158,6 +158,7 @@ export class ConversationRepository {
         },
       },
       include: {
+        attachments: true,
         sender: {
           select: {
             id: true,
@@ -175,6 +176,7 @@ export class ConversationRepository {
     senderId: string;
     clientMessageId: string;
     content: string;
+    uploadIds: string[];
   }) {
     return prisma.$transaction(async (tx) => {
       const allowed = await tx.$queryRaw<Array<{ id: string }>>`
@@ -204,7 +206,7 @@ export class ConversationRepository {
           clientMessageId: data.clientMessageId,
           content: data.content,
           sequence: updatedConv.lastSequence,
-          type: "TEXT",
+          type: data.uploadIds.length > 0 ? "MEDIA" : "TEXT",
         },
         include: {
           sender: {
@@ -218,7 +220,54 @@ export class ConversationRepository {
         },
       });
 
-      return message;
+      for (const uploadId of data.uploadIds) {
+        const intent = await tx.uploadIntent.findUnique({ where: { id: uploadId } });
+        if (
+          !intent ||
+          intent.conversationId !== data.conversationId ||
+          intent.ownerId !== data.senderId ||
+          intent.status !== "READY" ||
+          intent.expiresAt <= new Date() ||
+          !intent.verifiedMimeType ||
+          !intent.actualSizeBytes
+        ) throw new AppError(409, "UPLOAD_NOT_READY");
+
+        const claim = await tx.uploadIntent.updateMany({
+          where: {
+            id: uploadId,
+            conversationId: data.conversationId,
+            ownerId: data.senderId,
+            status: "READY",
+            expiresAt: { gt: new Date() },
+            messageId: null,
+          },
+          data: { status: "ATTACHED", messageId: message.id },
+        });
+        if (claim.count !== 1) throw new AppError(409, "UPLOAD_ALREADY_CLAIMED");
+
+        await tx.messageAttachment.create({
+          data: {
+            messageId: message.id,
+            storageKey: intent.finalKey,
+            storageProvider: intent.storageProvider,
+            bucket: intent.bucket,
+            region: intent.region,
+            fileName: intent.fileName,
+            mimeType: intent.verifiedMimeType,
+            sizeBytes: intent.actualSizeBytes,
+          },
+        });
+      }
+
+      return tx.message.findUniqueOrThrow({
+        where: { id: message.id },
+        include: {
+          sender: {
+            select: { id: true, name: true, email: true, imageUrl: true },
+          },
+          attachments: true,
+        },
+      });
     });
   }
 
@@ -239,6 +288,7 @@ export class ConversationRepository {
       orderBy: { sequence: "desc" },
       take,
       include: {
+        attachments: true,
         sender: {
           select: {
             id: true,

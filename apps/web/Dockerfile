@@ -7,6 +7,9 @@ RUN npm install -g pnpm turbo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json ./apps/web/package.json
 COPY apps/web/tsconfig.json ./apps/web/tsconfig.json
+
+
+COPY apps/web ./apps/web
 COPY packages ./packages
 
 RUN turbo prune web --docker

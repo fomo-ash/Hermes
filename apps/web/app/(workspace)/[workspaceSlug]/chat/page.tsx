@@ -9,6 +9,10 @@ import { useWorkspaceMembers, WorkspaceMember } from "../../../../hooks/use-memb
 import { usePresence } from "../../../../hooks/use-presence";
 import { useSocket } from "../../../../providers/SocketProvider";
 import { UserAvatar } from "../../../../components/ui/UserAvatar";
+import { AttachmentPicker } from "../../../../components/chat/AttachmentPicker";
+import { AttachmentCard } from "../../../../components/chat/AttachmentCard";
+import { ChatAttachment, isUploadNotReady } from "../../../../components/chat/chat-media";
+import { useChatUploads } from "../../../../components/chat/useChatUploads";
 
 interface Message {
   id: string;
@@ -18,6 +22,7 @@ interface Message {
   content: string;
   clientMessageId: string;
   createdAt: string;
+  attachments?: ChatAttachment[];
   sender: {
     id: string;
     name: string;
@@ -60,11 +65,13 @@ export default function ChatPage({
   const [messages, setMessages] = useState<Message[]>([]);
   const [dmThreads, setDmThreads] = useState<Conversation[]>([]);
   const [inputText, setInputText] = useState("");
+  const [sendError, setSendError] = useState("");
+  const uploads = useChatUploads(workspaceSlug, activeConversation?.id ?? null);
   const [isSending, setIsSending] = useState(false);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const activeIdRef = useRef<string | null>(null);
-  const failedSendRef = useRef<{ content: string; id: string } | null>(null);
+  const failedSendRef = useRef<{ signature: string; id: string } | null>(null);
 
   // Auto-scroll to latest message
   const scrollToBottom = () => {
@@ -97,6 +104,7 @@ export default function ChatPage({
     setMessages([]);
     activeIdRef.current = null;
     failedSendRef.current = null;
+    setSendError("");
     try {
       const res = await api.post(
         `/api/v1/workspaces/${workspaceSlug}/chat/conversations/direct`,
@@ -118,9 +126,11 @@ export default function ChatPage({
   const handleSendMessage = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const content = inputText.trim();
-    if (!content || !activeConversation || isSending) return;
+    const uploadIds = uploads.readyUploadIds;
+    if ((!content && uploadIds.length === 0) || !activeConversation || isSending || !uploads.allReady) return;
 
-    const clientMessageId = failedSendRef.current?.content === content
+    const signature = content + "|" + uploadIds.join(",");
+    const clientMessageId = failedSendRef.current?.signature === signature
       ? failedSendRef.current.id
       : crypto.randomUUID();
     setInputText("");
@@ -129,10 +139,11 @@ export default function ChatPage({
     try {
       const res = await api.post(
         `/api/v1/workspaces/${workspaceSlug}/chat/conversations/${activeConversation.id}/messages`,
-        { content, clientMessageId },
+        { content, clientMessageId, uploadIds },
       );
       const savedMessage = res.data;
       failedSendRef.current = null;
+      if (activeIdRef.current === activeConversation.id) uploads.clear();
 
       // Append message if not already present
       if (activeIdRef.current === activeConversation.id) setMessages((prev) => {
@@ -144,7 +155,11 @@ export default function ChatPage({
       void api.patch(`/api/v1/workspaces/${workspaceSlug}/chat/conversations/${activeConversation.id}/read`, { sequence: savedMessage.sequence }).then(() => setDmThreads((previous) => previous.map((item) => item.id === activeConversation.id ? { ...item, unreadCount: 0 } : item))).catch(() => {});
     } catch (err: unknown) {
       console.error("Failed to send message:", err);
-      failedSendRef.current = { content, id: clientMessageId };
+      failedSendRef.current = { signature, id: clientMessageId };
+      if (isUploadNotReady(err)) uploads.markReadyAsExpired();
+      setSendError(isUploadNotReady(err)
+        ? "Upload expired. Retry the file and send again."
+        : "Could not send message. Retry when ready.");
       // Restore input text on error
       setInputText(content);
     } finally {
@@ -318,7 +333,11 @@ export default function ChatPage({
                             : "bg-wash text-ink rounded-bl-xs border border-line"
                         }`}
                       >
-                        <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                        {msg.content && <p className="whitespace-pre-wrap break-words">{msg.content}</p>}
+                        {msg.attachments?.map((attachment) => (
+                          <AttachmentCard key={attachment.id} attachment={attachment}
+                            workspaceSlug={workspaceSlug} isMine={isMe} />
+                        ))}
                         <p
                           className={`text-[10px] mt-1 text-right ${
                             isMe ? "text-accent-ink" : "text-graphite"
@@ -336,6 +355,10 @@ export default function ChatPage({
 
             {/* Input Composer */}
             <div className="p-4 border-t border-line bg-white">
+              {sendError && <p role="alert" className="mb-2 text-xs text-negative">{sendError}</p>}
+              <AttachmentPicker items={uploads.items} error={uploads.error}
+                disabled={isSending} onFiles={uploads.addFiles}
+                onRetry={uploads.retry} onRemove={uploads.remove} />
               <form onSubmit={handleSendMessage} className="flex gap-2">
                 <input
                   type="text"
@@ -347,7 +370,7 @@ export default function ChatPage({
                 <button
                   type="submit"
                   aria-label="Send message"
-                  disabled={!inputText.trim() || isSending}
+                  disabled={(!inputText.trim() && uploads.readyUploadIds.length === 0) || !uploads.allReady || isSending}
                   className="px-4 py-2.5 bg-accent hover:bg-accent-ink disabled:opacity-50 disabled:hover:bg-accent text-white rounded-xl transition-all flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
                 >
                   <Send className="w-4 h-4" />

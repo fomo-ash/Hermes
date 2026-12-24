@@ -31,12 +31,16 @@ export const sendMessageSchema = z.object({
     conversationId: z.string().uuid("Invalid conversation ID format"),
   }),
   body: z.object({
-    content: z
-      .string()
-      .trim()
-      .min(1, "Message content cannot be empty")
-      .max(4000, "Message cannot exceed 4000 characters"),
+    content: z.string().trim().max(4000, "Message cannot exceed 4000 characters"),
     clientMessageId: z.string().uuid("Invalid clientMessageId format"),
+    uploadIds: z.array(z.string().uuid()).max(5).default([]),
+  }).superRefine((body, ctx) => {
+    if (!body.content && body.uploadIds.length === 0) {
+      ctx.addIssue({ code: "custom", message: "Message content or an attachment is required", path: ["content"] });
+    }
+    if (new Set(body.uploadIds).size !== body.uploadIds.length) {
+      ctx.addIssue({ code: "custom", message: "Duplicate upload IDs", path: ["uploadIds"] });
+    }
   }),
 });
 
