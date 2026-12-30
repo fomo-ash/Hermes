@@ -48,6 +48,7 @@ export async function createWorkspaceForUser(
       name: workspaceName.trim(),
       slug,
       inviteCode: crypto.randomUUID().slice(0, 8).toUpperCase(),
+      voiceChannels: { create: { name: "General Voice" } },
     },
   });
 
