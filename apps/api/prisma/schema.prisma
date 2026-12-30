@@ -44,6 +44,7 @@ model Workspace {
   updatedAt     DateTime          @updatedAt
   memberships   WorkspaceMember[]
   conversations Conversation[]
+  voiceChannels VoiceChannel[]
 
   @@index([slug])
   @@index([inviteCode])
@@ -235,4 +236,23 @@ model UploadIntent {
   @@index([ownerId, status])
   @@index([status, expiresAt])
   @@index([messageId])
+}
+
+// ==========================================
+// VOICE LAYER MODELS
+// ==========================================
+
+model VoiceChannel {
+  id          String    @id @default(uuid())
+  workspaceId String
+  name        String
+  topic       String?
+  position    Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId, position])
 }
