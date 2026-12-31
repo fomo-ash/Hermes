@@ -21,6 +21,40 @@ const envSchema = z.object({
   AWS_ACCESS_KEY_ID: z.string().optional(),
   AWS_SECRET_ACCESS_KEY: z.string().optional(),
   S3_ENDPOINT: z.string().optional(),
+  MEDIASOUP_LISTEN_IP: z.string().default("127.0.0.1"),
+  MEDIASOUP_ANNOUNCED_ADDRESS: z.string().optional(),
+  MEDIASOUP_RTC_MIN_PORT: z.coerce
+    .number()
+    .int()
+    .min(1024)
+    .max(65535)
+    .default(40000),
+  MEDIASOUP_RTC_MAX_PORT: z.coerce
+    .number()
+    .int()
+    .min(1024)
+    .max(65535)
+    .default(40100),
+  MEDIASOUP_LOG_LEVEL: z
+    .enum(["debug", "warn", "error", "none"])
+    .default("warn"),
+  MEDIASOUP_LISTEN_IP: z.string().default("127.0.0.1"),
+  MEDIASOUP_ANNOUNCED_ADDRESS: z.string().optional(),
+  MEDIASOUP_RTC_MIN_PORT: z.coerce
+    .number()
+    .int()
+    .min(1024)
+    .max(65535)
+    .default(40000),
+  MEDIASOUP_RTC_MAX_PORT: z.coerce
+    .number()
+    .int()
+    .min(1024)
+    .max(65535)
+    .default(40100),
+  MEDIASOUP_LOG_LEVEL: z
+    .enum(["debug", "warn", "error", "none"])
+    .default("warn"),
   ENABLE_OTEL: z
     .string()
     .optional()

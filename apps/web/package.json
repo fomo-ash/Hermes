@@ -15,6 +15,7 @@
     "@repo/ui": "workspace:*",
     "axios": "^1.18.1",
     "lucide-react": "^1.21.0",
+    "mediasoup-client": "^3.29.2",
     "next": "16.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
