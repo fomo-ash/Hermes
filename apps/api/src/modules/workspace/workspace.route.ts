@@ -13,6 +13,7 @@ import {
   slugParamSchema,
 } from "./workspace.schema";
 import membersRouter from "../members/members.route";
+import callsRouter from "../calls/call.routes";
 import conversationRouter from "../chat/conversation/conversation.routes";
 import groupRouter from "../chat/group/group.routes";
 import mediaRouter from "../chat/media/media.routes";
@@ -21,6 +22,7 @@ const router = Router();
 
 
 router.use(authMiddelware);
+router.use("/:workspaceSlug/voice", callsRouter);
 
 // ── Create a new workspace ────────────────────────────────────────────────────
 // POST /api/v1/workspaces

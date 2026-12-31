@@ -42,7 +42,7 @@ export const api = {
       const errorData = await response.json().catch(() => ({}));
       throw {
         status: response.status,
-        message: errorData.error || "A network error occurred",
+        message: errorData.error || `${config.method ?? "GET"} ${url} returned HTTP ${response.status}`,
       };
     }
 

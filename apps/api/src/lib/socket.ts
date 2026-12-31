@@ -5,6 +5,7 @@ import { env } from "../config/env";
 import { socketMiddleware } from "../middleware/socket.middleware";
 import { initializePresence } from "../modules/presence/presence.gateway";
 import { initializeChat } from "../modules/chat/chat.gateway";
+import { initializeCalls } from "../modules/calls/call.gateway";
 
 let ioInstance: IOServer | null = null;
 
@@ -20,6 +21,7 @@ export function createSocketServer(server: HttpServer) {
   ioInstance.use(socketMiddleware);
   initializePresence(ioInstance);
   initializeChat(ioInstance);
+  initializeCalls(ioInstance);
 
   return ioInstance;
 }
