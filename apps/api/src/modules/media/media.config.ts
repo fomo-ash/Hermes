@@ -24,7 +24,7 @@ export const workerSettings: mediasoupTypes.WorkerSettings = {
 };
 
 // Passed to worker.createRouter() — Opus for voice; VP8/H264 reserved for teammate's video work
-export const routerMediaCodecs: mediasoupTypes.RtpCodecCapability[] = [
+export const routerMediaCodecs: mediasoupTypes.RouterRtpCodecCapability[] = [
   { kind: "audio", mimeType: "audio/opus", clockRate: 48000, channels: 2 },
   {
     kind: "video",
