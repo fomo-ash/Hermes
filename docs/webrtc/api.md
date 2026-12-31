@@ -1,7 +1,7 @@
 # Voice Channels — REST API Reference
 
 Durable workspace voice channel management and WebRTC connectivity endpoints.
-For live call actions (join, leave, transports, Producers, Consumers, mute state), see `docs/voice/signaling.md`.
+For live call actions (join, leave, transports, Producers, Consumers, mute state), see the [signaling contract](./signaling.md).
 
 ## Base Path & Auth
 

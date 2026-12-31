@@ -1,6 +1,6 @@
 # Voice room and media lifecycle
 
-Use the [implementation map](./README.md) for file ownership and the [signaling contract](./signaling.md) for exact payloads. These diagrams describe the target flow. The existing participant manager implements part of the lifecycle. Transport and media operations still need integration.
+Use the [implementation map](../handoffs/webrtc-handoff.md) for file ownership and the [signaling contract](./signaling.md) for exact payloads. These diagrams describe the target flow. The existing participant manager implements part of the lifecycle. Transport and media operations still need integration.
 
 ## 1. Persistent channel and live room
 

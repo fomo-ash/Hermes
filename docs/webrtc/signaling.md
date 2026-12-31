@@ -1,6 +1,6 @@
 # Voice & Video Channels — Socket.IO Signaling Contract
 
-Shared contract between the **audio/foundation** workstream and the **camera/screen-share** workstream.
+Microphone, camera and screen sharing use the same [WebRTC room and transport lifecycle](../handoffs/webrtc-handoff.md).
 For durable REST endpoints (listing/creating channels and TURN credentials), see [api.md](./api.md).
 
 All signaling runs over the existing authenticated Socket.IO server (`apps/api/src/lib/socket.ts`). Socket.IO carries **control messages only** — audio and video packets flow over WebRTC directly between the browser and the mediasoup Worker (or via coturn when relayed).
@@ -16,7 +16,7 @@ All signaling runs over the existing authenticated Socket.IO server (`apps/api/s
 | **Reconnect grace** | Immediate cleanup (Session 1) | WebRTC transports cannot be restored after a socket drop. On reconnect, the client re-authorizes, rejoins, and rebuilds from a fresh snapshot. *(Short bounded grace may be evaluated in Session 2 if UX requires it.)* |
 | **Mute semantics** | Local `track.enabled = false` **AND** server `producer.pause()` | Stops outgoing audio locally and stops SFU forwarding. Unmute reverses both and broadcasts `voice:participant:state`. |
 | **Camera & screen limits** | Max **1 active camera** and **1 active screen share** per participant | Both use `kind: "video"`; `source` distinguishes them so screen sharing never replaces or corrupts camera publishing. |
-| **Router codecs** | Audio: `audio/opus` (`48000` Hz, `2` ch) · Video: `video/VP8` (`90000` Hz) + `video/H264` (`90000` Hz, `packetization-mode=1`, `profile-level-id=42e01f`) | Confirmed against installed `mediasoup` version before Session 2 video work. |
+| **Router codecs** | Audio: `audio/opus` (`48000` Hz, `2` ch) · Video: `video/VP8` (`90000` Hz) + `video/H264` (`90000` Hz, `packetization-mode=1`, `profile-level-id=42e01f`) | Check negotiated support before publishing. |
 | **Consumer creation** | Client-initiated from `existingProducers` + `voice:producer:available` | Server validates access + `router.canConsume()`, creates the Consumer **paused**, returns parameters; client creates browser Consumer and calls `voice:consumer:resume`. |
 | **Transports** | Separate `send` and `recv` `WebRtcTransport` per participant | One transport of each direction per active session. |
 | **Docker base image** | Plan to switch `apps/api/Dockerfile` from `node:22-alpine` to `node:22-bookworm-slim` | Avoids musl native build failures for mediasoup's prebuilt Worker binary. |
@@ -43,11 +43,11 @@ All signaling runs over the existing authenticated Socket.IO server (`apps/api/s
 - **`kind`** (`"audio" | "video"`): RTP media type used by WebRTC and mediasoup for codec negotiation and forwarding.
 - **`source`** (`"microphone" | "camera" | "screen"`): Application-level meaning of the track.
 
-| Source | `kind` | Owner |
+| Source | `kind` | Source-specific behavior |
 |---|---|---|
-| `"microphone"` | `"audio"` | Audio/foundation workstream |
-| `"camera"` | `"video"` | Video/screen workstream |
-| `"screen"` | `"video"` | Video/screen workstream |
+| `"microphone"` | `"audio"` | Mute and remote audio playback |
+| `"camera"` | `"video"` | Camera preview and participant tiles |
+| `"screen"` | `"video"` | Presenter view and browser stop-share cleanup |
 
 Because both camera and screen share have `kind: "video"`, `source` is required on every Producer announcement, track summary, and Consumer creation response.
 
@@ -154,7 +154,7 @@ interface ParticipantSnapshot extends PublicParticipant {
 }
 ```
 
-### Example `voice:join` acknowledgment (sample snapshot for parallel video work)
+### Example `voice:join` acknowledgment
 
 ```json
 {
@@ -216,12 +216,3 @@ interface ParticipantSnapshot extends PublicParticipant {
 6. Never log JWTs, cookies, or TURN shared secrets.
 7. Clean up all participant resources idempotently on leave, disconnect, session replacement, and server shutdown.
 8. Close the channel's mediasoup `Router` only when the last active participant leaves; keep the `VoiceChannel` row in PostgreSQL.
-
----
-
-## 9. Ownership Boundary
-
-| Workstream | Owns |
-|---|---|
-| **Foundation & Audio** | `mediasoup.manager`, `router.manager`, `transport.service`, `voice-room.manager`, `voice.gateway`, `voice.service`, shared publish/subscribe/close helpers, microphone audio backend & frontend, mute/unmute, reconnect recovery, coturn & NAT traversal |
-| **Video & Screen Share** | Camera and screen-share backend validation & limits (max 1 camera, max 1 screen), source-specific lifecycle & cleanup (e.g. display track `ended`), video Consumer subscription/quality controls, video tile & screen-share stage UI |
