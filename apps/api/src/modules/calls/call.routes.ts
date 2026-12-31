@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { asyncHandler } from "../../common/utils/async-handler";
-import * as controller from "./voice.controller";
+import * as controller from "./call.controller";
 
 const router = Router({ mergeParams: true });
 

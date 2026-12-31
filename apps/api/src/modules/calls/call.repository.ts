@@ -1,5 +1,5 @@
 import prisma from "../../lib/prisma";
-import type { CreateVoiceChannelInput } from "./voice.schema";
+import type { CreateVoiceChannelInput } from "./call.schema";
 
 export function listChannels(workspaceId: string) {
   return prisma.voiceChannel.findMany({

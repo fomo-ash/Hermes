@@ -1,8 +1,8 @@
 import { Prisma, Role } from "@prisma/client";
 import { AppError } from "../../common/errors/app-error";
 import { getWorkspaceWithMembership } from "../workspace/workspace.service";
-import * as repository from "./voice.repository";
-import type { CreateVoiceChannelInput } from "./voice.schema";
+import * as repository from "./call.repository";
+import type { CreateVoiceChannelInput } from "./call.schema";
 
 export async function listChannels(slug: string, userId: string) {
   const { workspace } = await getWorkspaceWithMembership(slug, userId);

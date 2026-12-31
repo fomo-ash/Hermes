@@ -1,4 +1,4 @@
-// Owns active voice rooms, participant sessions, and media resource cleanup.
+// Owns active call rooms, participant sessions, and media resource cleanup.
 import crypto from "node:crypto";
 import type { types as mediasoupTypes } from "mediasoup";
 import { mediasoupManager } from "../media/mediasoup.manager";
@@ -50,7 +50,7 @@ export interface ReplacedSessionInfo {
   reason: "NEW_SESSION" | "CHANNEL_SWITCH";
 }
 
-export class VoiceRoomManager {
+export class CallRoomManager {
   // channelId -> (participantId -> session)
   private readonly rooms = new Map<string, Map<string, ParticipantSession>>();
   // One active session per user across all voice channels
@@ -325,7 +325,7 @@ export class VoiceRoomManager {
   }
 }
 
-export const voiceRoomManager = new VoiceRoomManager(
+export const callRoomManager = new CallRoomManager(
   routerManager,
   transportService,
 );
